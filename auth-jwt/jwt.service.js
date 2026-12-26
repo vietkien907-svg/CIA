@@ -1,8 +1,22 @@
-// Module tách riêng: Ký & xác thực JWT (sẵn sàng nối khi làm Backend)
-const jwt = require('jsonwebtoken');
+// Module tách riêng: Ký & xác thực JWT (hỗ trợ chạy độc lập hoặc gọi từ backend/)
+const path = require('path');
+const { createRequire } = require('module');
 
-const JWT_SECRET = process.env.JWT_SECRET || 't07_fleet_secret_change_in_prod';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '12h';
+let jwt;
+try {
+  jwt = require('jsonwebtoken');
+} catch {
+  const backendRequire = createRequire(path.join(__dirname, '..', 'backend', 'package.json'));
+  jwt = backendRequire('jsonwebtoken');
+}
+
+function getJwtSecret() {
+  return process.env.JWT_SECRET || 't07_fleet_secret_change_in_prod';
+}
+
+function getJwtExpiresIn() {
+  return process.env.JWT_EXPIRES_IN || '12h';
+}
 
 function signAccessToken(user) {
   return jwt.sign(
@@ -12,14 +26,15 @@ function signAccessToken(user) {
       fullName: user.ho_ten,
       role: user.ma_code,
       unitId: user.ma_don_vi,
+      unitCode: user.ma_ky_hieu || null,
     },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
+    getJwtSecret(),
+    { expiresIn: getJwtExpiresIn() }
   );
 }
 
 function verifyAccessToken(token) {
-  return jwt.verify(token, JWT_SECRET);
+  return jwt.verify(token, getJwtSecret());
 }
 
 module.exports = { signAccessToken, verifyAccessToken };
