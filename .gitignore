@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+
+# Environment & local databases
+.env
+.env.local
+*.db
+*.sqlite
+*.log
+
+# OS & temporary IDE files
+.DS_Store
+Thumbs.db
+Attached Element Context from Integrated.txt
