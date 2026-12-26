@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --brand: #275D3E;
+  --brand-hover: #1E4A31;
+  --sidebar-bg: #F6F8F7;
+  --nav-active-bg: #E3EDE7;
+  --nav-active-text: #1F4E34;
+  --table-header: #EBF1ED;
+  --border-hairline: #DCE3DF;
+  --text-main: #1B2420;
+  --text-sub: #5E6B64;
+}
+
+body {
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaflet-container {
+  z-index: 10;
+  border-radius: 8px;
+  border: 1px solid #DCE3DF;
+}
