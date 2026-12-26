@@ -1,0 +1,511 @@
+import React, { useEffect, useState } from 'react';
+import { Plus, ShieldCheck, Check, Lock, Unlock, Cpu } from 'lucide-react';
+import { apiFetch } from '../../shared/api';
+
+const RULES_STORAGE_KEY = 'fleet_regulations_v2';
+
+const DEFAULT_RULES = {
+  fuelAlertPct: 15,
+  inspectionWarnDays: 30,
+  maxSpeedKmh: 80,
+  gpsIntervalSec: 5,
+  norms: [
+    { id: '4', label: 'Xe 4 chỗ', fuelType: 'Xăng RON 95', literPer100Km: 8.5 },
+    { id: '7', label: 'Xe 7 chỗ (SUV / MPV)', fuelType: 'Xăng RON 95 / Diesel', literPer100Km: 9.8 },
+    { id: '9', label: 'Xe 9 chỗ (VIP / Limousine)', fuelType: 'Dầu Diesel 0.05S', literPer100Km: 10.2 },
+    { id: '16', label: 'Xe khách 16 chỗ', fuelType: 'Dầu Diesel 0.05S', literPer100Km: 11.5 },
+    { id: '29', label: 'Xe khách 29 chỗ', fuelType: 'Dầu Diesel 0.05S', literPer100Km: 15.0 },
+    { id: '45', label: 'Xe khách 45 chỗ', fuelType: 'Dầu Diesel 0.05S', literPer100Km: 26.0 },
+    { id: 'dac-chung', label: 'Xe thùng đặc chủng', fuelType: 'Dầu Diesel 0.05S', literPer100Km: 14.5 },
+    { id: 'cuu-thuong', label: 'Xe cứu thương chuyên dụng', fuelType: 'Dầu Diesel 0.05S', literPer100Km: 11.5 },
+  ],
+};
+
+function loadRules() {
+  try {
+    const raw = localStorage.getItem(RULES_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return DEFAULT_RULES;
+}
+
+export default function SettingsPage() {
+  const [tab, setTab] = useState('users');
+  const [rules, setRules] = useState(() => loadRules());
+  const [users, setUsers] = useState([]);
+  const [roles, setRoles] = useState([]);
+  const [units, setUnits] = useState([]);
+  const [certs, setCerts] = useState([]);
+  const [audit, setAudit] = useState({ logs: [], integrity: null });
+
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [newUser, setNewUser] = useState({ hoTen: '', tenDangNhap: '', chucVu: '', matKhau: '123456', maDonVi: '', maVaiTro: '' });
+
+  const [showAddUnit, setShowAddUnit] = useState(false);
+  const [newUnit, setNewUnit] = useState({ tenDonVi: '', soDienThoai: '', ghiChu: '' });
+
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  async function loadAll() {
+    try {
+      const [u, r, un, c, a] = await Promise.all([
+        apiFetch('/admin/users'),
+        apiFetch('/admin/roles'),
+        apiFetch('/admin/units'),
+        apiFetch('/admin/iot-certs'),
+        apiFetch('/admin/audit'),
+      ]);
+      setUsers(u);
+      setRoles(r);
+      setUnits(un);
+      setCerts(c);
+      setAudit(a);
+      setNewUser((prev) => ({
+        ...prev,
+        maDonVi: prev.maDonVi || String(un[0]?.ma_don_vi || ''),
+        maVaiTro: prev.maVaiTro || String(r[0]?.ma_vai_tro || ''),
+      }));
+    } catch (e) {
+      setErr(e.message);
+    }
+  }
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  async function handleAddUser(e) {
+    e.preventDefault();
+    setErr('');
+    setMsg('');
+    try {
+      await apiFetch('/admin/users', { method: 'POST', body: JSON.stringify(newUser) });
+      setMsg(`Đã tạo tài khoản "${newUser.tenDangNhap}" thành công.`);
+      setShowAddUser(false);
+      setNewUser({
+        hoTen: '',
+        tenDangNhap: '',
+        chucVu: '',
+        matKhau: '123456',
+        maDonVi: String(units[0]?.ma_don_vi || ''),
+        maVaiTro: String(roles[0]?.ma_vai_tro || ''),
+      });
+      await loadAll();
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
+
+  async function toggleUserStatus(u) {
+    setErr('');
+    setMsg('');
+    const next = u.trang_thai === 'HOAT_DONG' ? 'BI_KHOA' : 'HOAT_DONG';
+    try {
+      await apiFetch(`/admin/users/${u.ma_nguoi_dung}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ trangThai: next }),
+      });
+      setMsg(next === 'BI_KHOA' ? `Đã khóa tài khoản ${u.ten_dang_nhap}.` : `Đã mở khóa tài khoản ${u.ten_dang_nhap}.`);
+      await loadAll();
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
+
+  async function handleAddUnit(e) {
+    e.preventDefault();
+    setErr('');
+    setMsg('');
+    try {
+      await apiFetch('/admin/units', { method: 'POST', body: JSON.stringify(newUnit) });
+      setMsg(`Đã thêm đơn vị "${newUnit.tenDonVi}".`);
+      setShowAddUnit(false);
+      setNewUnit({ tenDonVi: '', soDienThoai: '', ghiChu: '' });
+      await loadAll();
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
+
+  async function toggleCert(maXe) {
+    setErr('');
+    setMsg('');
+    try {
+      const res = await apiFetch(`/admin/iot-certs/${maXe}/toggle`, { method: 'POST' });
+      setMsg(res.cert_status === 'HIEU_LUC' ? 'Đã cấp / khôi phục chứng chỉ bảo mật thiết bị IoT.' : 'Đã thu hồi chứng chỉ bảo mật thiết bị IoT.');
+      await loadAll();
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
+
+  function saveRules(e) {
+    e.preventDefault();
+    try {
+      localStorage.setItem(RULES_STORAGE_KEY, JSON.stringify(rules));
+    } catch {
+      // ignore
+    }
+    setMsg('Đã lưu quy chế & định mức vận hành hệ thống.');
+  }
+
+  function updateNorm(id, value) {
+    setRules((prev) => ({
+      ...prev,
+      norms: prev.norms.map((n) => (n.id === id ? { ...n, literPer100Km: Number(value) } : n)),
+    }));
+  }
+
+  const tabs = [
+    { id: 'users', label: `Tài khoản & Phân quyền (${users.length})` },
+    { id: 'units', label: `Đơn vị (${units.length})` },
+    { id: 'iot', label: `Chứng chỉ IoT (${certs.length})` },
+    { id: 'audit', label: 'Nhật ký SHA-256' },
+    { id: 'rules', label: 'Quy chế & Định mức' },
+  ];
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="h-14 px-6 border-b border-[#E2E7E4] flex items-center justify-between bg-white shrink-0">
+        <div>
+          <h2 className="text-[19px] font-semibold text-[#1B2420]">Quản trị hệ thống & Bảo mật (UC10)</h2>
+          <div className="text-[11.5px] text-[#5E6B64]">Điều phối · Phê duyệt · Giám sát hành trình GPS/GNSS (IoT)</div>
+        </div>
+        <span className="text-[12px] text-[#5E6B64]">Tách quyền hoàn toàn khỏi dữ liệu hành trình GPS</span>
+      </div>
+
+      <div className="px-6 border-b border-[#E2E7E4] flex gap-6 bg-white shrink-0 overflow-x-auto">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => {
+              setTab(t.id);
+              setMsg('');
+              setErr('');
+            }}
+            className={`py-3 text-[13.5px] border-b-2 whitespace-nowrap cursor-pointer ${
+              tab === t.id
+                ? 'border-[#275D3E] text-[#1F4E34] font-semibold'
+                : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="p-6 space-y-5 overflow-y-auto">
+        {msg && <div className="bg-[#F4F8F5] border border-[#B7D3C2] text-[#1F4E34] px-4 py-2.5 rounded-lg text-[13px]">{msg}</div>}
+        {err && <div className="bg-[#FDF5F4] border border-[#E5B8B1] text-[#B84A39] px-4 py-2.5 rounded-lg text-[13px]">{err}</div>}
+
+        {/* TAB 1: Tài khoản & Phân quyền */}
+        {tab === 'users' && (
+          <div className="space-y-4">
+            <div className="flex justify-end">
+              <button
+                onClick={() => setShowAddUser((v) => !v)}
+                className="h-9 px-3.5 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{showAddUser ? 'Đóng' : 'Thêm tài khoản'}</span>
+              </button>
+            </div>
+
+            {showAddUser && (
+              <form onSubmit={handleAddUser} className="bg-white border border-[#DCE3DF] rounded-lg p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-[13px]">
+                <input required placeholder="Họ và tên *" value={newUser.hoTen} onChange={(e) => setNewUser({ ...newUser, hoTen: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
+                <input required placeholder="Tên đăng nhập *" value={newUser.tenDangNhap} onChange={(e) => setNewUser({ ...newUser, tenDangNhap: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
+                <input placeholder="Chức vụ" value={newUser.chucVu} onChange={(e) => setNewUser({ ...newUser, chucVu: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
+                <select value={newUser.maDonVi} onChange={(e) => setNewUser({ ...newUser, maDonVi: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-white">
+                  {units.map((u) => <option key={u.ma_don_vi} value={u.ma_don_vi}>{u.ten_don_vi}</option>)}
+                </select>
+                <select value={newUser.maVaiTro} onChange={(e) => setNewUser({ ...newUser, maVaiTro: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-white">
+                  {roles.map((r) => <option key={r.ma_vai_tro} value={r.ma_vai_tro}>{r.ten_vai_tro}</option>)}
+                </select>
+                <button type="submit" className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white font-medium cursor-pointer">
+                  Tạo tài khoản (MK: 123456)
+                </button>
+              </form>
+            )}
+
+            <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+              <table className="w-full text-left border-collapse text-[13px]">
+                <thead>
+                  <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                    <th className="py-2.5 px-4">Họ tên · Chức vụ</th>
+                    <th className="py-2.5 px-4">Tài khoản</th>
+                    <th className="py-2.5 px-4">Vai trò</th>
+                    <th className="py-2.5 px-4">Đơn vị</th>
+                    <th className="py-2.5 px-4">Trạng thái</th>
+                    <th className="py-2.5 px-4 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EDF1EE] bg-white">
+                  {users.map((u) => (
+                    <tr key={u.ma_nguoi_dung} className="hover:bg-[#F9FBFA]">
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-[#1B2420]">{u.ho_ten}</div>
+                        {u.chuc_vu && <div className="text-[12px] text-[#5E6B64]">{u.chuc_vu}</div>}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-[#1F4E34] font-semibold">{u.ten_dang_nhap}</td>
+                      <td className="py-3 px-4">{u.ten_vai_tro}</td>
+                      <td className="py-3 px-4 text-[#5E6B64]">{u.ten_don_vi}</td>
+                      <td className={`py-3 px-4 font-medium ${u.trang_thai === 'HOAT_DONG' ? 'text-[#2B7A4B]' : 'text-[#B84A39]'}`}>
+                        {u.trang_thai === 'HOAT_DONG' ? 'Hoạt động' : 'Đã khóa'}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          onClick={() => toggleUserStatus(u)}
+                          className="h-8 px-2.5 rounded-md border border-[#D5DDD9] hover:bg-[#F7F9F8] text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          {u.trang_thai === 'HOAT_DONG' ? <Lock className="w-3.5 h-3.5 text-[#B84A39]" /> : <Unlock className="w-3.5 h-3.5 text-[#2B7A4B]" />}
+                          <span>{u.trang_thai === 'HOAT_DONG' ? 'Khóa' : 'Mở khóa'}</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: Danh mục đơn vị */}
+        {tab === 'units' && (
+          <div className="space-y-4">
+            <div className="flex justify-end">
+              <button
+                onClick={() => setShowAddUnit((v) => !v)}
+                className="h-9 px-3.5 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{showAddUnit ? 'Đóng' : 'Thêm đơn vị'}</span>
+              </button>
+            </div>
+
+            {showAddUnit && (
+              <form onSubmit={handleAddUnit} className="bg-white border border-[#DCE3DF] rounded-lg p-4 grid grid-cols-1 md:grid-cols-4 gap-3 text-[13px]">
+                <input required placeholder="Tên khoa / phòng / ban *" value={newUnit.tenDonVi} onChange={(e) => setNewUnit({ ...newUnit, tenDonVi: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
+                <input placeholder="Số điện thoại" value={newUnit.soDienThoai} onChange={(e) => setNewUnit({ ...newUnit, soDienThoai: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
+                <input placeholder="Ghi chú" value={newUnit.ghiChu} onChange={(e) => setNewUnit({ ...newUnit, ghiChu: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
+                <button type="submit" className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white font-medium cursor-pointer">
+                  Lưu đơn vị
+                </button>
+              </form>
+            )}
+
+            <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+              <table className="w-full text-left border-collapse text-[13px]">
+                <thead>
+                  <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                    <th className="py-2.5 px-4">Mã</th>
+                    <th className="py-2.5 px-4">Tên đơn vị</th>
+                    <th className="py-2.5 px-4">Số điện thoại</th>
+                    <th className="py-2.5 px-4">Ghi chú</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EDF1EE] bg-white">
+                  {units.map((u) => (
+                    <tr key={u.ma_don_vi} className="hover:bg-[#F9FBFA]">
+                      <td className="py-3 px-4 text-[#5E6B64]">DV-{String(u.ma_don_vi).padStart(2, '0')}</td>
+                      <td className="py-3 px-4 font-semibold text-[#1B2420]">{u.ten_don_vi}</td>
+                      <td className="py-3 px-4">{u.so_dien_thoai || '—'}</td>
+                      <td className="py-3 px-4 text-[#5E6B64]">{u.ghi_chu || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: Chứng chỉ bảo mật thiết bị IoT (A7 - UC10) */}
+        {tab === 'iot' && (
+          <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                  <th className="py-2.5 px-4">Biển kiểm soát · Loại xe</th>
+                  <th className="py-2.5 px-4">Thiết bị GPS/GNSS</th>
+                  <th className="py-2.5 px-4">Dấu vân tay TLS (SHA-256)</th>
+                  <th className="py-2.5 px-4">Trạng thái chứng chỉ</th>
+                  <th className="py-2.5 px-4 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EDF1EE] bg-white">
+                {certs.map((c) => (
+                  <tr key={c.ma_xe} className="hover:bg-[#F9FBFA]">
+                    <td className="py-3 px-4">
+                      <div className="font-semibold text-[#1F4E34]">{c.bien_kiem_soat}</div>
+                      <div className="text-[12px] text-[#5E6B64]">{c.loai_xe}</div>
+                    </td>
+                    <td className="py-3 px-4 font-mono text-[12.5px] flex items-center gap-1.5">
+                      <Cpu className="w-3.5 h-3.5 text-[#5E6B64]" />
+                      <span>{c.ma_thiet_bi_iot || 'Chưa gắn thiết bị'}</span>
+                    </td>
+                    <td className="py-3 px-4 font-mono text-[11.5px] text-[#5E6B64]">{c.fingerprint || '—'}</td>
+                    <td
+                      className={`py-3 px-4 font-medium ${
+                        c.cert_status === 'HIEU_LUC'
+                          ? 'text-[#2B7A4B]'
+                          : c.cert_status === 'DA_THU_HOI'
+                          ? 'text-[#B84A39]'
+                          : 'text-[#5E6B64]'
+                      }`}
+                    >
+                      {c.cert_status === 'HIEU_LUC' ? 'Đang hiệu lực' : c.cert_status === 'DA_THU_HOI' ? 'Đã thu hồi' : 'Chưa cấp'}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        onClick={() => toggleCert(c.ma_xe)}
+                        className={`h-8 px-3 rounded-md text-[12px] font-medium cursor-pointer ${
+                          c.cert_status === 'HIEU_LUC'
+                            ? 'border border-[#E5B8B1] text-[#B84A39] hover:bg-[#FDF5F4]'
+                            : 'bg-[#275D3E] hover:bg-[#1E4A31] text-white'
+                        }`}
+                      >
+                        {c.cert_status === 'HIEU_LUC' ? 'Thu hồi chứng chỉ' : 'Cấp chứng chỉ'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* TAB 4: Nhật ký SHA-256 */}
+        {tab === 'audit' && (
+          <div className="space-y-4">
+            {audit.integrity && (
+              <div
+                className={`flex items-center gap-2 px-4 py-3 rounded-lg border text-[13px] ${
+                  audit.integrity.valid
+                    ? 'bg-[#F4F8F5] border-[#B7D3C2] text-[#1F4E34]'
+                    : 'bg-[#FDF5F4] border-[#E5B8B1] text-[#B84A39]'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>
+                  <strong>Kiểm tra chuỗi băm niêm phong SHA-256:</strong>{' '}
+                  {audit.integrity.valid
+                    ? audit.integrity.message
+                    : `CẢNH BÁO GÃY CHUỖI tại dòng #${audit.integrity.brokenId}: ${audit.integrity.reason}`}
+                </span>
+              </div>
+            )}
+
+            <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+              <table className="w-full text-left border-collapse text-[12.5px]">
+                <thead>
+                  <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                    <th className="py-2.5 px-4">#</th>
+                    <th className="py-2.5 px-4">Thời gian</th>
+                    <th className="py-2.5 px-4">Người thực hiện</th>
+                    <th className="py-2.5 px-4">Thao tác · Đối tượng</th>
+                    <th className="py-2.5 px-4">Mã băm SHA-256 (16 ký tự đầu)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EDF1EE] bg-white">
+                  {audit.logs.map((l) => (
+                    <tr key={l.ma_nhat_ky} className="hover:bg-[#F9FBFA]">
+                      <td className="py-2.5 px-4 text-[#5E6B64]">{l.ma_nhat_ky}</td>
+                      <td className="py-2.5 px-4 whitespace-nowrap text-[#5E6B64]">{l.thoi_gian}</td>
+                      <td className="py-2.5 px-4 font-medium">{l.ten_nguoi_dung}</td>
+                      <td className="py-2.5 px-4">
+                        <strong className="text-[#1F4E34]">{l.thao_tac}</strong> · {l.doi_tuong}
+                        {l.chi_tiet && <div className="text-[11.5px] text-[#5E6B64]">{l.chi_tiet}</div>}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono text-[11.5px] text-[#5E6B64]">
+                        {l.ma_bam_hien_tai.slice(0, 16)}…
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: Quy chế & Định mức */}
+        {tab === 'rules' && (
+          <form onSubmit={saveRules} className="max-w-[820px] space-y-6">
+            <div className="bg-white border border-[#E2E7E4] rounded-lg p-5 space-y-4">
+              <div className="text-[14px] font-semibold text-[#1B2420]">Ngưỡng cảnh báo & Giám sát vận hành</div>
+              <div className="divide-y divide-[#EDF1EE] text-[13px]">
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <span className="text-[#2C3E35]">Ngưỡng cảnh báo lệch nhiên liệu (F09)</span>
+                  <div className="flex items-center gap-2">
+                    <input type="number" min="1" max="100" value={rules.fuelAlertPct} onChange={(e) => setRules({ ...rules, fuelAlertPct: Number(e.target.value) })} className="w-20 h-8 px-2.5 rounded-md border border-[#D5DDD9] text-right font-semibold" />
+                    <span className="text-[#5E6B64] w-36">% so với định mức</span>
+                  </div>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <span className="text-[#2C3E35]">Cảnh báo sắp đến hạn đăng kiểm</span>
+                  <div className="flex items-center gap-2">
+                    <input type="number" min="1" max="180" value={rules.inspectionWarnDays} onChange={(e) => setRules({ ...rules, inspectionWarnDays: Number(e.target.value) })} className="w-20 h-8 px-2.5 rounded-md border border-[#D5DDD9] text-right font-semibold" />
+                    <span className="text-[#5E6B64] w-36">ngày trước hạn</span>
+                  </div>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <span className="text-[#2C3E35]">Ngưỡng cảnh báo quá tốc độ GPS</span>
+                  <div className="flex items-center gap-2">
+                    <input type="number" min="30" max="150" value={rules.maxSpeedKmh} onChange={(e) => setRules({ ...rules, maxSpeedKmh: Number(e.target.value) })} className="w-20 h-8 px-2.5 rounded-md border border-[#D5DDD9] text-right font-semibold" />
+                    <span className="text-[#5E6B64] w-36">km/h</span>
+                  </div>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <span className="text-[#2C3E35]">Tần suất gửi gói tin GPS chạy nhanh (UC05)</span>
+                  <div className="flex items-center gap-2">
+                    <input type="number" min="1" max="60" value={rules.gpsIntervalSec} onChange={(e) => setRules({ ...rules, gpsIntervalSec: Number(e.target.value) })} className="w-20 h-8 px-2.5 rounded-md border border-[#D5DDD9] text-right font-semibold" />
+                    <span className="text-[#5E6B64] w-36">giây / điểm tọa độ</span>
+                  </div>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <span className="text-[#2C3E35]">Tự động Bắt đầu / Kết thúc chuyến qua cảm biến ACC + GPS (UC04)</span>
+                  <span className="text-[12.5px] font-semibold text-[#2B7A4B]">Đang kích hoạt</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="text-[14px] font-semibold text-[#1B2420]">Bảng định mức tiêu hao nhiên liệu chuẩn</div>
+              <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+                <table className="w-full text-left border-collapse text-[13px]">
+                  <thead>
+                    <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                      <th className="py-2.5 px-4">Phân loại phương tiện</th>
+                      <th className="py-2.5 px-4">Loại nhiên liệu</th>
+                      <th className="py-2.5 px-4 text-right">Định mức (Lít / 100 km)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EDF1EE] bg-white">
+                    {rules.norms.map((n) => (
+                      <tr key={n.id} className="hover:bg-[#F9FBFA]">
+                        <td className="py-2.5 px-4 font-medium text-[#1B2420]">{n.label}</td>
+                        <td className="py-2.5 px-4 text-[#5E6B64]">{n.fuelType}</td>
+                        <td className="py-2.5 px-4 text-right">
+                          <input type="number" step="0.1" min="1" value={n.literPer100Km} onChange={(e) => updateNorm(n.id, e.target.value)} className="w-24 h-8 px-2.5 rounded-md border border-[#D5DDD9] text-right font-semibold text-[#1F4E34]" />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button type="submit" className="h-9 px-4 rounded-lg bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer">
+                <Check className="w-4 h-4" />
+                <span>Lưu quy chế</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
