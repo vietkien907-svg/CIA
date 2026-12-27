@@ -1,16 +1,34 @@
 import React, { useEffect, useState } from 'react';
-import { Play, Square, Wrench, Fuel, CheckCircle2, Camera } from 'lucide-react';
+import { Play, Square, Wrench, Fuel, CheckCircle2, Camera, ChevronDown, ChevronUp, Phone, Bell } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
 import { StatusText } from '../../shared/StatusBadge';
 
 const TECH_MODES = [
-  { id: 'RUA_XE', label: 'Đi rửa xe' },
-  { id: 'DO_XANG', label: 'Đi đổ xăng' },
-  { id: 'BAO_DUONG', label: 'Đi bảo dưỡng' },
-  { id: 'DANG_KIEM', label: 'Đi đăng kiểm' },
+  { id: 'RUA_XE', label: 'Rửa xe' },
+  { id: 'DO_XANG', label: 'Đổ xăng' },
+  { id: 'BAO_DUONG', label: 'Bảo dưỡng' },
+  { id: 'DANG_KIEM', label: 'Đăng kiểm' },
 ];
 
-export default function DriverPage() {
+const TECH_LABELS = Object.fromEntries(TECH_MODES.map((m) => [m.id, m.label]));
+
+function formatVndInput(val) {
+  const digits = String(val || '').replace(/\D/g, '');
+  if (!digits) return '';
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function parseVndInput(val) {
+  const digits = String(val || '').replace(/\D/g, '');
+  return digits ? Number(digits) : 0;
+}
+
+export default function DriverPage({ initialTab, onOrdersChanged }) {
+  const [activeTab, setActiveTab] = useState(initialTab || 'orders'); // 'orders' | 'fuel'
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
+  const [techDrawerOpen, setTechDrawerOpen] = useState(false);
   const [orders, setOrders] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [msg, setMsg] = useState('');
@@ -21,14 +39,20 @@ export default function DriverPage() {
     ngayDo: '2026-12-26',
     soLit: '',
     thanhTien: '',
-    kmDaChay: 400,
     anhHoaDon: '',
+    previewUrl: '',
   });
 
   async function load() {
     const [asgns, vehs] = await Promise.all([apiFetch('/assignments'), apiFetch('/vehicles')]);
     setOrders(asgns);
     setVehicles(vehs);
+    if (vehs.length > 0) {
+      setFuelForm((prev) => ({
+        ...prev,
+        maXe: vehs.some((v) => v.ma_xe === prev.maXe) ? prev.maXe : vehs[0].ma_xe,
+      }));
+    }
   }
 
   useEffect(() => {
@@ -63,6 +87,7 @@ export default function DriverPage() {
     setOdoInput('');
     setKmSplit({ kmHn: '', kmV1: '', kmV2: '', kmV3: '' });
     await load();
+    if (onOrdersChanged) onOrdersChanged();
   }
 
   async function toggleTechMode(maXe, mode) {
@@ -71,236 +96,402 @@ export default function DriverPage() {
       method: 'POST',
       body: JSON.stringify({ mode }),
     });
+    setTechDrawerOpen(false);
     setMsg(
       mode
-        ? `Đã bật chế độ ${mode} (tạm dừng tự động kích hoạt Lệnh công tác).`
-        : 'Đã tắt chế độ kỹ thuật, xe sẵn sàng chạy Lệnh.'
+        ? `Đã bật chế độ "${TECH_LABELS[mode] || mode}" (tạm dừng tự động mở Lệnh công tác).`
+        : 'Đã hoàn tất việc kỹ thuật — xe sẵn sàng chạy Lệnh.'
     );
     await load();
   }
 
   async function submitFuel(e) {
     e.preventDefault();
+    const soLitNum = Number(fuelForm.soLit || 0);
+    const thanhTienNum = parseVndInput(fuelForm.thanhTien);
+    if (soLitNum <= 0 || thanhTienNum <= 0) {
+      setMsg('Vui lòng nhập đầy đủ số lít và thành tiền hợp lệ.');
+      return;
+    }
     const res = await apiFetch('/fuel', {
       method: 'POST',
       body: JSON.stringify({
-        ...fuelForm,
-        ghiChu: fuelForm.anhHoaDon ? `Đính kèm ảnh: ${fuelForm.anhHoaDon}` : '',
+        maXe: fuelForm.maXe,
+        ngayDo: fuelForm.ngayDo,
+        soLit: soLitNum,
+        thanhTien: thanhTienNum,
+        kmDaChay: 400,
+        anhHoaDonTen: fuelForm.anhHoaDon || '',
+        anhHoaDonData: fuelForm.previewUrl || '',
+        ghiChu: fuelForm.anhHoaDon ? `Ảnh hóa đơn: ${fuelForm.anhHoaDon}` : '',
       }),
     });
-    setMsg(`Đã lưu hóa đơn xăng! Định mức dự kiến: ${res.dinh_muc_du_kien}L · Chênh lệch: ${res.chenh_lech_pct}%`);
-    setFuelForm({ ...fuelForm, soLit: '', thanhTien: '', anhHoaDon: '' });
+    setMsg(
+      `Đã lưu hóa đơn xăng (${soLitNum}L · ${thanhTienNum.toLocaleString('vi-VN')} đ) và gửi về Kế toán! Chênh lệch định mức: ${res.chenh_lech_pct}%`
+    );
+    setFuelForm((prev) => ({ ...prev, soLit: '', thanhTien: '', anhHoaDon: '', previewUrl: '' }));
   }
 
   const myVehicle = vehicles[0];
+  const unackCount = orders.filter(
+    (o) => !o.da_nhan_thong_bao && ['DA_BAN_HANH', 'DANG_THUC_HIEN'].includes(o.trang_thai)
+  ).length;
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="h-14 px-6 border-b border-[#E2E7E4] flex items-center justify-between bg-white shrink-0">
-        <h2 className="text-[19px] font-semibold text-[#1B2420]">Chuyến đi của tôi</h2>
+    <div className="flex flex-col h-full bg-transparent">
+      {/* Header gọn gàng, nền trắng */}
+      <div className="h-14 px-6 border-b border-[#E4EAE6] flex items-center justify-between bg-white/92 backdrop-blur-xs shrink-0">
+        <h2 className="text-[18px] font-semibold text-[#1B2420]">Chuyến đi của tôi</h2>
+        {vehicles.length > 0 && (
+          <span className="text-[12px] font-medium text-[#2D6A4F] bg-[#EEF5F1] border border-[#D4E6DC] px-3 py-1 rounded-full">
+            Xe phân công: {vehicles.map((v) => v.bien_kiem_soat).join(', ')}
+          </span>
+        )}
       </div>
 
-      <div className="p-6 max-w-3xl space-y-5 overflow-y-auto">
-        {msg && <div className="bg-[#F4F8F5] border border-[#B7D3C2] text-[#1F4E34] px-4 py-2.5 rounded-lg text-[13px]">{msg}</div>}
+      {/* Thanh 2 Tab sạch sẽ */}
+      <div className="px-6 bg-white border-b border-[#E4EAE6] flex items-center gap-6 shrink-0">
+        <button
+          type="button"
+          onClick={() => setActiveTab('orders')}
+          className={`py-3 text-[13.5px] border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'orders'
+              ? 'border-[#2E6B4E] text-[#2E6B4E] font-semibold'
+              : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
+          }`}
+        >
+          Lệnh điều xe ({orders.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('fuel')}
+          className={`py-3 text-[13.5px] border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'fuel'
+              ? 'border-[#2E6B4E] text-[#2E6B4E] font-semibold'
+              : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
+          }`}
+        >
+          Hóa đơn đổ xăng
+        </button>
+      </div>
 
-        {/* Chế độ tác nghiệp kỹ thuật: Đi rửa xe / Đổ xăng / Bảo dưỡng / Đăng kiểm (UC04) */}
-        {myVehicle && (
-          <div className="bg-[#FFFDF7] border border-[#E8DFC8] rounded-lg p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#9A6B16]">
-                <Wrench className="w-4 h-4" />
-                <span>Chế độ tác nghiệp kỹ thuật ({myVehicle.bien_kiem_soat})</span>
-              </div>
-              {myVehicle.che_do_ky_thuat && (
-                <span className="text-[12px] font-semibold text-[#B84A39]">Đang bật: {myVehicle.che_do_ky_thuat}</span>
-              )}
-            </div>
-            <p className="text-[12.5px] text-[#5E6B64]">
-              Bật chế độ này trước khi đánh xe đi rửa, đổ xăng, bảo dưỡng hoặc đăng kiểm để tạm dừng tự động kích hoạt Lệnh công tác và tách riêng km kỹ thuật.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {TECH_MODES.map((m) => (
-                <button
-                  key={m.id}
-                  onClick={() => toggleTechMode(myVehicle.ma_xe, m.id)}
-                  className={`h-8 px-3 rounded-md border text-[12px] cursor-pointer ${
-                    myVehicle.che_do_ky_thuat === m.id
-                      ? 'bg-[#275D3E] text-white border-[#275D3E]'
-                      : 'bg-white border-[#D5DDD9] text-[#1B2420] hover:bg-[#F7F9F8]'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-              {myVehicle.che_do_ky_thuat && (
-                <button
-                  onClick={() => toggleTechMode(myVehicle.ma_xe, null)}
-                  className="h-8 px-3 rounded-md border border-[#B7D3C2] bg-[#E3EDE7] text-[#1F4E34] text-[12px] font-medium cursor-pointer"
-                >
-                  Hoàn tất (Tắt chế độ)
-                </button>
-              )}
-            </div>
+      <div className="p-6 max-w-3xl w-full space-y-4 overflow-y-auto">
+        {msg && (
+          <div className="bg-[#EEF5F1] border border-[#C6DFD1] text-[#265840] px-4 py-2.5 rounded-lg text-[13px]">
+            {msg}
           </div>
         )}
 
-        {/* Assigned orders */}
-        <div className="space-y-3">
-          <div className="text-[14px] font-semibold text-[#1B2420]">Lệnh điều xe được giao ({orders.length})</div>
-          {orders.map((o) => (
-            <div key={o.ma_lenh} className="bg-white border border-[#DCE3DF] rounded-lg p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <strong className="text-[14px] text-[#1F4E34]">{o.so_lenh} · {o.bien_kiem_soat}</strong>
-                <StatusText status={o.trang_thai} />
-              </div>
-              <div className="text-[13px] text-[#1B2420]">{o.noi_dung_cong_tac}</div>
-              <div className="text-[12px] text-[#5E6B64]">
-                Lộ trình: {o.lo_trinh_di} · Giờ khóa: {o.khung_gio_bat_dau} → {o.khung_gio_ket_thuc} · Km GPS: <strong>{o.tong_km_gps} km</strong>
-              </div>
+        {unackCount > 0 && activeTab === 'orders' && (
+          <div className="bg-[#FFFDF5] border border-[#E5D3A8] text-[#8A5A12] px-4 py-2.5 rounded-lg text-[13px] flex items-center gap-2">
+            <Bell className="w-4 h-4 shrink-0" />
+            <span>
+              Bạn có <strong>{unackCount} lệnh điều xe mới</strong> từ Phòng 7 — vui lòng bấm{' '}
+              <strong>Xác nhận nhận lệnh</strong> bên dưới để báo đã nắm lịch trình.
+            </span>
+          </div>
+        )}
 
-              {o.trang_thai === 'HOAN_THANH' && (o.km_hn || o.km_v1 || o.km_v2 || o.km_v3) ? (
-                <div className="text-[12px] text-[#1F4E34] bg-[#F4F8F5] border border-[#DCE3DF] rounded px-3 py-1.5">
-                  Phân bổ km đã chốt: HN: <strong>{o.km_hn}</strong> · V1: <strong>{o.km_v1}</strong> · V2: <strong>{o.km_v2}</strong> · V3: <strong>{o.km_v3}</strong> km
+        {/* TAB 1: LỆNH ĐIỀU XE (ưu tiên lên đầu) + Thanh 1 dòng Việc kỹ thuật */}
+        {activeTab === 'orders' && (
+          <>
+            <div className="space-y-3">
+              {orders.length === 0 ? (
+                <div className="bg-white border border-[#E2E7E4] rounded-xl p-6 text-center text-[13px] text-[#5E6B64]">
+                  Hiện chưa có Lệnh điều xe nào được phân công cho bạn.
                 </div>
-              ) : null}
-
-              {['DA_BAN_HANH', 'DANG_THUC_HIEN'].includes(o.trang_thai) && (
-                <div className="space-y-2.5 pt-2 border-t border-[#EDF1EE]">
-                  {o.trang_thai === 'DANG_THUC_HIEN' && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      <input
-                        type="number"
-                        step="0.1"
-                        placeholder="Km HN"
-                        value={kmSplit.kmHn}
-                        onChange={(e) => setKmSplit({ ...kmSplit, kmHn: e.target.value })}
-                        className="h-8 px-2.5 rounded-md border border-[#D5DDD9] text-[12.5px]"
-                      />
-                      <input
-                        type="number"
-                        step="0.1"
-                        placeholder="Km V1"
-                        value={kmSplit.kmV1}
-                        onChange={(e) => setKmSplit({ ...kmSplit, kmV1: e.target.value })}
-                        className="h-8 px-2.5 rounded-md border border-[#D5DDD9] text-[12.5px]"
-                      />
-                      <input
-                        type="number"
-                        step="0.1"
-                        placeholder="Km V2"
-                        value={kmSplit.kmV2}
-                        onChange={(e) => setKmSplit({ ...kmSplit, kmV2: e.target.value })}
-                        className="h-8 px-2.5 rounded-md border border-[#D5DDD9] text-[12.5px]"
-                      />
-                      <input
-                        type="number"
-                        step="0.1"
-                        placeholder="Km V3"
-                        value={kmSplit.kmV3}
-                        onChange={(e) => setKmSplit({ ...kmSplit, kmV3: e.target.value })}
-                        className="h-8 px-2.5 rounded-md border border-[#D5DDD9] text-[12.5px]"
-                      />
+              ) : (
+                orders.map((o) => (
+                  <div key={o.ma_lenh} className="bg-white border border-[#DFE6E2] rounded-xl overflow-hidden">
+                    <div className="px-4 py-2.5 bg-[#F6FAF7] border-b border-[#E6EEE9] flex items-center justify-between">
+                      <strong className="text-[13.5px] text-[#265840]">
+                        {o.so_lenh} · {o.bien_kiem_soat}
+                      </strong>
+                      <StatusText status={o.trang_thai} />
                     </div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="number"
-                      placeholder={o.trang_thai === 'DANG_THUC_HIEN' ? 'Nhập ODO cuối' : 'Nhập ODO đầu (tùy chọn)'}
-                      value={odoInput}
-                      onChange={(e) => setOdoInput(e.target.value)}
-                      className="h-9 px-3 rounded-md border border-[#D5DDD9] text-[13px] w-48"
-                    />
-                    {!o.da_nhan_thong_bao && (
-                      <button
-                        onClick={() => doOrderAction(o.ma_lenh, 'ACK')}
-                        className="h-9 px-3 rounded-md border border-[#D5DDD9] text-[13px] flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <CheckCircle2 className="w-4 h-4 text-[#2B7A4B]" />
-                        <span>Xác nhận đã nhận lệnh</span>
-                      </button>
-                    )}
-                    {o.trang_thai === 'DA_BAN_HANH' && (
-                      <button
-                        onClick={() => doOrderAction(o.ma_lenh, 'START')}
-                        className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5" />
-                        <span>Bắt đầu chuyến (Mở GPS)</span>
-                      </button>
-                    )}
-                    {o.trang_thai === 'DANG_THUC_HIEN' && (
-                      <button
-                        onClick={() => doOrderAction(o.ma_lenh, 'FINISH')}
-                        className="h-9 px-4 rounded-md bg-[#B84A39] hover:bg-[#993B2C] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Square className="w-3.5 h-3.5" />
-                        <span>Kết thúc chuyến (Khóa GPS)</span>
-                      </button>
-                    )}
+
+                    <div className="p-4 space-y-3">
+                      <div>
+                        <div className="text-[14px] font-medium text-[#1B2420]">{o.noi_dung_cong_tac}</div>
+                        <div className="text-[12px] text-[#5E6B64] mt-1">
+                          Lộ trình: {o.lo_trinh_di} · Khung giờ: {o.khung_gio_bat_dau} → {o.khung_gio_ket_thuc} · Km GPS:{' '}
+                          <strong className="text-[#265840]">{o.tong_km_gps} km</strong>
+                        </div>
+                        {(o.nguoi_de_nghi || o.so_dien_thoai_lien_he) && (
+                          <div className="text-[12px] text-[#5E6B64] mt-1 flex flex-wrap items-center gap-2">
+                            <span>
+                              Liên hệ công tác: <strong className="text-[#1B2420]">{o.nguoi_de_nghi || o.ten_don_vi}</strong>
+                            </span>
+                            {o.so_dien_thoai_lien_he && (
+                              <a
+                                href={`tel:${String(o.so_dien_thoai_lien_he).replace(/[^0-9+]/g, '')}`}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EEF5F1] text-[#265840] font-medium hover:bg-[#E0EFE6]"
+                              >
+                                <Phone className="w-3 h-3" />
+                                <span>{o.so_dien_thoai_lien_he}</span>
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {o.trang_thai === 'HOAN_THANH' && (o.km_hn || o.km_v1 || o.km_v2 || o.km_v3) ? (
+                        <div className="text-[12px] text-[#265840] bg-[#F4F8F5] border border-[#DCE6E0] rounded-lg px-3 py-1.5">
+                          Phân bổ km đã chốt: HN: <strong>{o.km_hn}</strong> · V1: <strong>{o.km_v1}</strong> · V2:{' '}
+                          <strong>{o.km_v2}</strong> · V3: <strong>{o.km_v3}</strong> km
+                        </div>
+                      ) : null}
+
+                      {['DA_BAN_HANH', 'DANG_THUC_HIEN'].includes(o.trang_thai) && (
+                        <div className="space-y-2.5 pt-2.5 border-t border-[#EEF2EF]">
+                          {o.trang_thai === 'DANG_THUC_HIEN' && (
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                              <input
+                                type="number"
+                                step="0.1"
+                                placeholder="Km HN"
+                                value={kmSplit.kmHn}
+                                onChange={(e) => setKmSplit({ ...kmSplit, kmHn: e.target.value })}
+                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                              />
+                              <input
+                                type="number"
+                                step="0.1"
+                                placeholder="Km V1"
+                                value={kmSplit.kmV1}
+                                onChange={(e) => setKmSplit({ ...kmSplit, kmV1: e.target.value })}
+                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                              />
+                              <input
+                                type="number"
+                                step="0.1"
+                                placeholder="Km V2"
+                                value={kmSplit.kmV2}
+                                onChange={(e) => setKmSplit({ ...kmSplit, kmV2: e.target.value })}
+                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                              />
+                              <input
+                                type="number"
+                                step="0.1"
+                                placeholder="Km V3"
+                                value={kmSplit.kmV3}
+                                onChange={(e) => setKmSplit({ ...kmSplit, kmV3: e.target.value })}
+                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                              />
+                            </div>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="number"
+                              placeholder={o.trang_thai === 'DANG_THUC_HIEN' ? 'Nhập ODO cuối' : 'Nhập ODO đầu (tùy chọn)'}
+                              value={odoInput}
+                              onChange={(e) => setOdoInput(e.target.value)}
+                              className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[13px] w-48 focus:outline-none focus:border-[#2E6B4E]"
+                            />
+                            {!o.da_nhan_thong_bao && (
+                              <button
+                                onClick={() => doOrderAction(o.ma_lenh, 'ACK')}
+                                className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[13px] flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-4 h-4 text-[#2E6B4E]" />
+                                <span>Xác nhận nhận lệnh</span>
+                              </button>
+                            )}
+                            {o.trang_thai === 'DA_BAN_HANH' && (
+                              <button
+                                onClick={() => doOrderAction(o.ma_lenh, 'START')}
+                                className="h-9 px-4 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <Play className="w-3.5 h-3.5" />
+                                <span>Bắt đầu chuyến</span>
+                              </button>
+                            )}
+                            {o.trang_thai === 'DANG_THUC_HIEN' && (
+                              <button
+                                onClick={() => doOrderAction(o.ma_lenh, 'FINISH')}
+                                className="h-9 px-4 rounded-lg bg-[#B84A39] hover:bg-[#9C3B2C] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <Square className="w-3.5 h-3.5" />
+                                <span>Kết thúc chuyến</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                ))
               )}
             </div>
-          ))}
-        </div>
 
-        {/* Quick fuel entry + Chụp hóa đơn xăng (F08 / UC8) */}
-        <form onSubmit={submitFuel} className="bg-white border border-[#DCE3DF] rounded-lg p-4 space-y-3">
-          <div className="flex items-center gap-2 text-[14px] font-semibold text-[#1F4E34]">
-            <Fuel className="w-4 h-4" />
-            <span>Ghi nhận & Chụp hóa đơn đổ xăng</span>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <select
-              value={fuelForm.maXe}
-              onChange={(e) => setFuelForm({ ...fuelForm, maXe: Number(e.target.value) })}
-              className="h-9 px-2.5 rounded-md border border-[#D5DDD9] text-[13px] bg-white"
-            >
-              {vehicles.map((v) => (
-                <option key={v.ma_xe} value={v.ma_xe}>{v.bien_kiem_soat}</option>
-              ))}
-            </select>
-            <input
-              type="number"
-              step="0.1"
-              required
-              placeholder="Số lít (vd: 45)"
-              value={fuelForm.soLit}
-              onChange={(e) => setFuelForm({ ...fuelForm, soLit: e.target.value })}
-              className="h-9 px-3 rounded-md border border-[#D5DDD9] text-[13px]"
-            />
-            <input
-              type="number"
-              required
-              placeholder="Thành tiền (VNĐ)"
-              value={fuelForm.thanhTien}
-              onChange={(e) => setFuelForm({ ...fuelForm, thanhTien: e.target.value })}
-              className="h-9 px-3 rounded-md border border-[#D5DDD9] text-[13px]"
-            />
-            <label className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-[#F7F9F8] hover:bg-[#ECF2EE] text-[12.5px] text-[#2C3E35] flex items-center justify-center gap-1.5 cursor-pointer truncate">
-              <Camera className="w-4 h-4 shrink-0" />
-              <span className="truncate">{fuelForm.anhHoaDon || 'Chụp hóa đơn'}</span>
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  setFuelForm({ ...fuelForm, anhHoaDon: f ? f.name : '' });
-                }}
-              />
-            </label>
-          </div>
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium cursor-pointer"
-            >
-              Lưu hóa đơn xăng
-            </button>
-          </div>
-        </form>
+            {/* Thanh 1 dòng siêu gọn: Việc kỹ thuật (Rửa xe / Đổ xăng / Bảo dưỡng / Đăng kiểm) */}
+            {myVehicle && (
+              <div
+                className={`rounded-xl border p-3.5 transition-colors ${
+                  myVehicle.che_do_ky_thuat
+                    ? 'bg-[#FFFDF7] border-[#E5D3A8]'
+                    : 'bg-white border-[#DFE6E2]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[13px] min-w-0">
+                    <Wrench
+                      className={`w-4 h-4 shrink-0 ${
+                        myVehicle.che_do_ky_thuat ? 'text-[#9A6B16]' : 'text-[#5E6B64]'
+                      }`}
+                    />
+                    <span className="font-medium text-[#1B2420] truncate">
+                      {myVehicle.che_do_ky_thuat
+                        ? `Xe ${myVehicle.bien_kiem_soat} · Đang bật: ${TECH_LABELS[myVehicle.che_do_ky_thuat] || myVehicle.che_do_ky_thuat}`
+                        : `Xe ${myVehicle.bien_kiem_soat} · Sẵn sàng chạy lệnh`}
+                    </span>
+                  </div>
+                  {myVehicle.che_do_ky_thuat ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleTechMode(myVehicle.ma_xe, null)}
+                      className="h-8 px-3 rounded-lg bg-[#9A6B16] hover:bg-[#7F5711] text-white text-[12px] font-medium shrink-0 cursor-pointer"
+                    >
+                      Hoàn tất
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setTechDrawerOpen((v) => !v)}
+                      className="h-8 px-3 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[#2C3E35] text-[12px] font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                    >
+                      <span>Việc kỹ thuật</span>
+                      {techDrawerOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+                  )}
+                </div>
+
+                {techDrawerOpen && !myVehicle.che_do_ky_thuat && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 mt-3 border-t border-[#EEF2EF]">
+                    {TECH_MODES.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => toggleTechMode(myVehicle.ma_xe, m.id)}
+                        className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#EEF5F1] hover:border-[#2E6B4E] text-[#1B2420] text-[12.5px] font-medium cursor-pointer"
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* TAB 2: HÓA ĐƠN ĐỔ XĂNG (nền trắng sạch, tự chấm tiền, ảnh đính kèm) */}
+        {activeTab === 'fuel' && (
+          <form onSubmit={submitFuel} className="bg-white border border-[#DFE6E2] rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[14.5px] font-semibold text-[#1B2420]">
+                <Fuel className="w-4 h-4 text-[#2E6B4E]" />
+                <span>Hóa đơn đổ xăng</span>
+              </div>
+              {vehicles.length > 1 ? (
+                <select
+                  value={fuelForm.maXe}
+                  onChange={(e) => setFuelForm({ ...fuelForm, maXe: Number(e.target.value) })}
+                  className="h-8 px-2.5 rounded-lg border border-[#D4DCD7] text-[12.5px] bg-white text-[#1B2420]"
+                >
+                  {vehicles.map((v) => (
+                    <option key={v.ma_xe} value={v.ma_xe}>
+                      {v.bien_kiem_soat}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                myVehicle && (
+                  <span className="text-[12px] font-mono font-semibold text-[#265840] bg-[#EEF5F1] px-2.5 py-0.5 rounded">
+                    {myVehicle.bien_kiem_soat}
+                  </span>
+                )
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-[12.5px] text-[#5E6B64] mb-1">Số lít đổ</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  required
+                  placeholder="VD: 35"
+                  value={fuelForm.soLit}
+                  onChange={(e) => setFuelForm({ ...fuelForm, soLit: e.target.value })}
+                  className="w-full h-10 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] focus:outline-none focus:border-[#2E6B4E]"
+                />
+              </div>
+              <div>
+                <label className="block text-[12.5px] text-[#5E6B64] mb-1">Thành tiền (tự thêm dấu chấm)</label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    placeholder="VD: 782.250"
+                    value={fuelForm.thanhTien}
+                    onChange={(e) => setFuelForm({ ...fuelForm, thanhTien: formatVndInput(e.target.value) })}
+                    className="w-full h-10 pl-3 pr-12 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] font-medium tabular-nums focus:outline-none focus:border-[#2E6B4E]"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-[#76827B] pointer-events-none">
+                    VNĐ
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[12.5px] text-[#5E6B64] mb-1">Ảnh hóa đơn xăng dầu</label>
+              <label className="w-full h-10 px-3.5 rounded-lg border border-dashed border-[#B7CEC1] bg-white hover:bg-[#F6FAF7] text-[13px] text-[#265840] font-medium flex items-center justify-center gap-2 cursor-pointer truncate">
+                <Camera className="w-4 h-4 shrink-0" />
+                <span className="truncate">{fuelForm.anhHoaDon || 'Chụp hoặc chọn ảnh hóa đơn'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      setFuelForm((prev) => ({ ...prev, anhHoaDon: f.name, previewUrl: String(reader.result || '') }));
+                    };
+                    reader.readAsDataURL(f);
+                  }}
+                />
+              </label>
+            </div>
+
+            {fuelForm.previewUrl && (
+              <div className="flex items-center gap-3 pt-1">
+                <img
+                  src={fuelForm.previewUrl}
+                  alt="Xem trước hóa đơn"
+                  className="h-24 w-auto rounded-lg border border-[#DCE3DF] object-contain bg-white"
+                />
+                <div className="text-[12px] text-[#5E6B64] truncate">{fuelForm.anhHoaDon}</div>
+              </div>
+            )}
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="submit"
+                className="h-10 px-5 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[13.5px] font-medium cursor-pointer"
+              >
+                Lưu &amp; Gửi về Kế toán
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, AlertTriangle, Download, Calculator, RefreshCw, Fuel } from 'lucide-react';
+import { Check, AlertTriangle, Download, Calculator, RefreshCw, Fuel, Eye, X } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
 import { exportAdministrativeXlsx } from '../../shared/reportExport';
 
@@ -60,8 +60,11 @@ function estimateAutoMaintenance(vehicle, basePerVehicle, projectedKm) {
   };
 }
 
-export default function AccountingPage() {
-  const [tab, setTab] = useState('forecast');
+export default function AccountingPage({ initialTab }) {
+  const [tab, setTab] = useState(initialTab || 'forecast');
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
   const [fuel, setFuel] = useState([]);
   const [maint, setMaint] = useState([]);
   const [vehicles, setVehicles] = useState([]);
@@ -78,6 +81,7 @@ export default function AccountingPage() {
   const [reservePct, setReservePct] = useState(10);
   const [maintPerVehicle, setMaintPerVehicle] = useState(500000);
   const [kmOverrides, setKmOverrides] = useState({});
+  const [previewInvoice, setPreviewInvoice] = useState(null);
 
   function applyLatestFuelPrices() {
     setPetrolPrice(LATEST_PETROLIMEX_V1.petrol);
@@ -252,6 +256,16 @@ export default function AccountingPage() {
     }
   }
 
+  async function handleExportMonthly12Excel() {
+    await exportAdministrativeXlsx({
+      reportId: 'monthly_fuel_matrix',
+      scopeLabel: 'Năm 2026 · Toàn đội xe T07',
+      filename: 'TongHop_HoaDon_Xang_12Thang_2026.xlsx',
+      datasets: { vehicles, fuel },
+    });
+    setMsg('Đã xuất Excel tổng hợp hóa đơn từng xe theo 12 tháng (T1 → T12) chuẩn NĐ 30!');
+  }
+
   const tabs = [
     { id: 'forecast', label: 'Ước tính kinh phí (Tự động theo km)' },
     { id: 'fuel', label: `Quyết toán nhiên liệu (${fuel.length})` },
@@ -277,6 +291,13 @@ export default function AccountingPage() {
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Đồng bộ km thực tế</span>
+          </button>
+          <button
+            onClick={handleExportMonthly12Excel}
+            className="h-9 px-3 rounded-md border border-[#275D3E] text-[#1F4E34] bg-white hover:bg-[#F4F8F5] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Tổng hợp 12 tháng (.xlsx)</span>
           </button>
           <button
             onClick={handleExportExcel}
@@ -560,28 +581,40 @@ export default function AccountingPage() {
                       <td className="py-3 px-4 text-right font-medium">{Number(f.thanh_tien).toLocaleString('vi-VN')} đ</td>
                       <td className={`py-3 px-4 ${st.cls}`}>{st.label}</td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
-                        {(f.trang_thai_kt || 'CHO_QUYET_TOAN') !== 'DA_QUYET_TOAN' ? (
-                          <div className="inline-flex items-center gap-1.5">
-                            {overLimit && (
-                              <button
-                                onClick={() => settleFuel(f.ma_cap, 'YEU_CAU_GIAI_TRINH', 'Lệch vượt 15% định mức')}
-                                className="h-8 px-2.5 rounded-md border border-[#E5B8B1] text-[#B84A39] hover:bg-[#FDF5F4] text-[12px] inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <AlertTriangle className="w-3.5 h-3.5" />
-                                <span>Giải trình</span>
-                              </button>
-                            )}
+                        <div className="inline-flex items-center gap-1.5">
+                          {f.anh_hoa_don_data && (
                             <button
-                              onClick={() => settleFuel(f.ma_cap, 'DA_QUYET_TOAN')}
-                              className="h-8 px-3 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                              type="button"
+                              onClick={() => setPreviewInvoice(f)}
+                              className="h-8 px-2.5 rounded-md border border-[#D5DDD9] text-[#1B2420] hover:bg-[#F7F9F8] text-[12px] inline-flex items-center gap-1 cursor-pointer"
                             >
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Duyệt chi</span>
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Xem hóa đơn</span>
                             </button>
-                          </div>
-                        ) : (
-                          <span className="text-[12px] text-[#5E6B64]">Đã khóa sổ</span>
-                        )}
+                          )}
+                          {(f.trang_thai_kt || 'CHO_QUYET_TOAN') !== 'DA_QUYET_TOAN' ? (
+                            <>
+                              {overLimit && (
+                                <button
+                                  onClick={() => settleFuel(f.ma_cap, 'YEU_CAU_GIAI_TRINH', 'Lệch vượt 15% định mức')}
+                                  className="h-8 px-2.5 rounded-md border border-[#E5B8B1] text-[#B84A39] hover:bg-[#FDF5F4] text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <AlertTriangle className="w-3.5 h-3.5" />
+                                  <span>Giải trình</span>
+                                </button>
+                              )}
+                              <button
+                                onClick={() => settleFuel(f.ma_cap, 'DA_QUYET_TOAN')}
+                                className="h-8 px-3 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Duyệt chi</span>
+                              </button>
+                            </>
+                          ) : (
+                            <span className="text-[12px] text-[#5E6B64]">Đã khóa sổ</span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -712,6 +745,45 @@ export default function AccountingPage() {
           </div>
         )}
       </div>
+
+      {previewInvoice && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl bg-white rounded-xl border border-[#DCE3DF] shadow-2xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#E2E7E4] flex items-center justify-between bg-[#F6F8F7]">
+              <div>
+                <div className="text-[14.5px] font-semibold text-[#1B2420]">
+                  Chứng từ hóa đơn xăng dầu · {previewInvoice.bien_kiem_soat}
+                </div>
+                <div className="text-[12px] text-[#5E6B64]">
+                  Ngày đổ: {previewInvoice.ngay_do}
+                  {previewInvoice.nguoi_nop ? ` · Người nộp: ${previewInvoice.nguoi_nop}` : ''} ·{' '}
+                  <strong>{previewInvoice.so_lit}L</strong> ·{' '}
+                  <strong className="text-[#1F4E34]">
+                    {Number(previewInvoice.thanh_tien).toLocaleString('vi-VN')} đ
+                  </strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewInvoice(null)}
+                className="w-8 h-8 rounded-lg hover:bg-[#E7ECE9] flex items-center justify-center text-[#5E6B64] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 bg-[#FAF9F6] flex flex-col items-center max-h-[75vh] overflow-y-auto">
+              <img
+                src={previewInvoice.anh_hoa_don_data}
+                alt={previewInvoice.anh_hoa_don_ten || 'Ảnh hóa đơn xăng dầu'}
+                className="max-w-full max-h-[65vh] object-contain rounded border border-[#DCE3DF]"
+              />
+              {previewInvoice.anh_hoa_don_ten && (
+                <div className="text-[11.5px] text-[#5E6B64] mt-2 font-mono">{previewInvoice.anh_hoa_don_ten}</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

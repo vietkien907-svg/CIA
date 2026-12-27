@@ -47,21 +47,26 @@ function buildOrderFormHtml(request = {}, order = null) {
   const loTrinhDi = request.lo_trinh_di || o.lo_trinh_di || '................................................';
   const loTrinhVe = request.lo_trinh_ve || o.lo_trinh_ve || '................................................';
 
-  const laiXe = o.ten_lai_xe || '........................................';
-  const loaiXe = o.loai_xe || '...................................';
-  const bks = o.bien_kiem_soat || '.................................';
-  const nhienLieu = o.loai_nhien_lieu || '...................................';
-  const tgDiThucTe = o.tg_di_thuc_te ? formatGioNgay(o.tg_di_thuc_te) : '..... giờ ..... ngày ..../..../........';
-  const tgVeThucTe = o.tg_ve_thuc_te ? formatGioNgay(o.tg_ve_thuc_te) : '..... giờ ..... ngày ..../..../........';
-  const tongKm = o.tong_km_gps ? String(o.tong_km_gps) : '............';
-  const kmHn = o.km_hn ? String(o.km_hn) : '.........';
-  const kmV1 = o.km_v1 ? String(o.km_v1) : '..........';
-  const kmV2 = o.km_v2 ? String(o.km_v2) : '........';
-  const kmV3 = o.km_v3 ? String(o.km_v3) : '.......';
-  const loTrinhThucTe =
-    o.bien_kiem_soat
-      ? `${loTrinhDi}; ${loTrinhVe}./.`
-      : '....................................................................................................../.';
+  const hasAssignment = Boolean(o.bien_kiem_soat || o.ten_lai_xe || o.ma_xe);
+  const laiXe = o.ten_lai_xe ? `<strong>${o.ten_lai_xe}</strong>` : '........................................';
+  const loaiXe = o.loai_xe ? `<strong>${o.loai_xe}</strong>` : '...................................';
+  const bks = o.bien_kiem_soat ? `<strong>${o.bien_kiem_soat}</strong>` : '.................................';
+  const nhienLieu = o.loai_nhien_lieu ? `<strong>${o.loai_nhien_lieu}</strong>` : '...................................';
+
+  const tgDiDuocDuyet = o.tg_di_thuc_te || (hasAssignment ? (o.khung_gio_bat_dau || request.tg_di_du_kien) : '');
+  const tgVeDuocDuyet = o.tg_ve_thuc_te || (hasAssignment ? (request.tg_ve_du_kien || o.khung_gio_ket_thuc) : '');
+  const tgDiThucTe = tgDiDuocDuyet ? formatGioNgay(tgDiDuocDuyet) : '..... giờ ..... ngày ..../..../........';
+  const tgVeThucTe = tgVeDuocDuyet ? formatGioNgay(tgVeDuocDuyet) : '..... giờ ..... ngày ..../..../........';
+
+  const isCompleted = o.trang_thai === 'HOAN_THANH' || Number(o.tong_km_gps) > 0;
+  const tongKm = isCompleted ? `<strong>${o.tong_km_gps}</strong>` : '............';
+  const kmHn = isCompleted ? String(o.km_hn ?? 0) : '.........';
+  const kmV1 = isCompleted ? String(o.km_v1 ?? 0) : '..........';
+  const kmV2 = isCompleted ? String(o.km_v2 ?? 0) : '........';
+  const kmV3 = isCompleted ? String(o.km_v3 ?? 0) : '.......';
+  const loTrinhThucTe = hasAssignment
+    ? `${loTrinhDi}; ${loTrinhVe}./.`
+    : '....................................................................................................../.';
 
   return `<!doctype html>
 <html lang="vi">
@@ -142,15 +147,15 @@ function buildOrderFormHtml(request = {}, order = null) {
   </style>
 </head>
 <body>
-  <table class="header-table">
+  <table class="header-table" width="100%" cellspacing="0" cellpadding="0">
     <tr>
-      <td style="width:42%;">
+      <td width="40%" align="center" style="width:40%; text-align:center;">
         <div>BỘ CÔNG AN</div>
-        <div class="bold">HỌC VIỆN KT&amp;CN AN NINH</div>
+        <div class="bold" style="white-space:nowrap;">HỌC VIỆN KT&amp;CN AN NINH</div>
         <div class="short-rule"></div>
       </td>
-      <td style="width:58%;">
-        <div class="bold">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+      <td width="60%" align="center" style="width:60%; text-align:center;">
+        <div class="bold" style="white-space:nowrap; font-size:12.5pt;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
         <div class="bold">Độc lập - Tự do - Hạnh phúc</div>
         <div class="moto-rule"></div>
       </td>
@@ -189,15 +194,15 @@ function buildOrderFormHtml(request = {}, order = null) {
   <div class="row">- Lộ trình đưa về: ${loTrinhVe}.</div>
   <div class="row indent">Kính đề nghị Ban Giám đốc xem xét, phê duyệt./.</div>
 
-  <table class="sig-two">
+  <table class="sig-two" width="100%" cellspacing="0" cellpadding="4">
     <tr>
-      <td>
+      <td width="50%" align="center" style="width:50%; text-align:center; padding:0 12px;">
         <div class="bold">BAN GIÁM ĐỐC</div>
         <div class="bold italic">(Duyệt)</div>
         <div class="sig-space"></div>
         <div class="sig-name">${dirAppr ? dirAppr.nguoi_duyet : ''}</div>
       </td>
-      <td>
+      <td width="50%" align="center" style="width:50%; text-align:center; padding:0 12px;">
         <div class="bold">Lãnh đạo Đơn vị</div>
         <div class="italic">(Ký, ghi rõ họ tên)</div>
         <div class="sig-space"></div>
@@ -208,7 +213,7 @@ function buildOrderFormHtml(request = {}, order = null) {
 
   <hr class="divider" />
 
-  <div class="sec-title">II. DUYỆT ĐIỀU XE</div>
+  <div class="sec-title">II. DUYỆT ĐIỀU XE${o.so_lenh ? ` (Số lệnh: ${o.so_lenh})` : ''}</div>
   <div class="row">Ban Giám đốc duyệt điều động, sử dụng xe và lái xe phục vụ công tác theo đề nghị, cụ thể:</div>
   <div class="row">1. Họ và tên lái xe: ${laiXe}; &nbsp;&nbsp; 2. Loại xe: ${loaiXe};</div>
   <div class="row">3. BKS: ${bks}; &nbsp;&nbsp; 4. Loại nhiên liệu: ${nhienLieu};</div>
@@ -216,14 +221,14 @@ function buildOrderFormHtml(request = {}, order = null) {
   <div class="row">6. Tổng số km thực hiện: ${tongKm} (km); HN: ${kmHn}; V1: ${kmV1}; V2: ${kmV2}; V3: ${kmV3};</div>
   <div class="row">7. Lộ trình: ${loTrinhThucTe}</div>
 
-  <table class="sig-two" style="margin-top:16px;">
+  <table class="sig-two" width="100%" cellspacing="0" cellpadding="4" style="margin-top:16px;">
     <tr>
-      <td>
+      <td width="50%" align="center" style="width:50%; text-align:center; padding:0 12px;">
         <div class="bold">LÃNH ĐẠO PHÒNG 7</div>
         <div class="sig-space"></div>
         <div class="sig-name">${p7LeaderAppr ? p7LeaderAppr.nguoi_duyet : ''}</div>
       </td>
-      <td>
+      <td width="50%" align="center" style="width:50%; text-align:center; padding:0 12px;">
         <div class="bold">CHỈ HUY ĐỘI XE</div>
         <div class="sig-space"></div>
         <div class="sig-name">${p7StaffAppr ? p7StaffAppr.nguoi_duyet : ''}</div>

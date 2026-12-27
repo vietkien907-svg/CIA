@@ -65,6 +65,11 @@ export const NAV_ITEMS = [
     moduleFile: 'src/features/dispatch/DispatchPage.jsx',
     icon: CalendarClock,
     roles: ['PHONG_7'],
+    children: [
+      { id: 'dispatch', label: 'Điều xe & Lệnh điều xe' },
+      { id: 'fleet', label: 'Tình trạng 16 phương tiện' },
+      { id: 'drivers', label: 'Phân công tài xế' },
+    ],
   },
   {
     id: 'map',
@@ -83,6 +88,10 @@ export const NAV_ITEMS = [
     moduleFile: 'src/features/driver/DriverPage.jsx',
     icon: Smartphone,
     roles: ['LAI_XE'],
+    children: [
+      { id: 'orders', label: 'Lệnh điều xe của tôi' },
+      { id: 'fuel', label: 'Hóa đơn đổ xăng' },
+    ],
   },
   {
     id: 'assets',
@@ -92,19 +101,31 @@ export const NAV_ITEMS = [
     moduleFile: 'src/features/assets/AssetsPage.jsx',
     icon: Car,
     roles: ['PHONG_7'],
+    children: [
+      { id: 'vehicles', label: 'Danh sách xe (16)' },
+      { id: 'drivers', label: 'Đội ngũ lái xe' },
+      { id: 'fuel', label: 'Đối soát nhiên liệu' },
+      { id: 'maint', label: 'Lịch bảo dưỡng' },
+    ],
   },
   {
     id: 'accounting',
-    group: 'Tài chính & Kế toán',
+    group: 'Tài chính & Báo cáo',
     label: 'Kế toán & Thống kê',
     useCase: 'Đội Kế toán (Phòng 7) & Phòng 8 · Quyết toán, thống kê & ước tính kinh phí tháng',
     moduleFile: 'src/features/accounting/AccountingPage.jsx',
     icon: Calculator,
     roles: ['KE_TOAN_P7', 'LD_PHONG_7', 'PHONG_8', 'LD_PHONG_8'],
+    children: [
+      { id: 'forecast', label: 'Ước tính kinh phí theo km' },
+      { id: 'fuel', label: 'Quyết toán nhiên liệu' },
+      { id: 'maint', label: 'Quyết toán bảo dưỡng' },
+      { id: 'by-vehicle', label: 'Thống kê chi phí theo xe' },
+    ],
   },
   {
     id: 'reports',
-    group: 'Tài sản & Báo cáo',
+    group: 'Tài chính & Báo cáo',
     label: 'Xuất báo cáo',
     useCase: 'UC5 · Xuất Excel (.xlsx) & PDF chuẩn NĐ30',
     moduleFile: 'src/features/reports-admin/ReportsAdminPage.jsx',
@@ -119,6 +140,13 @@ export const NAV_ITEMS = [
     moduleFile: 'src/features/settings/SettingsPage.jsx',
     icon: ShieldCheck,
     roles: ['QUAN_TRI'],
+    children: [
+      { id: 'users', label: 'Tài khoản & Phân quyền' },
+      { id: 'units', label: 'Danh mục Đơn vị' },
+      { id: 'iot', label: 'Chứng chỉ Thiết bị GPS' },
+      { id: 'audit', label: 'Nhật ký Audit SHA-256' },
+      { id: 'rules', label: 'Quy chế & Định mức' },
+    ],
   },
 ];
 

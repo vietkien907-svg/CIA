@@ -26,8 +26,11 @@ const VEHICLE_CLASSES = [
   { id: '5', label: 'Xe cứu thương' },
 ];
 
-export default function DispatchPage() {
-  const [tab, setTab] = useState('dispatch');
+export default function DispatchPage({ initialTab }) {
+  const [tab, setTab] = useState(initialTab || 'dispatch');
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
   const [requests, setRequests] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [vehicles, setVehicles] = useState([]);

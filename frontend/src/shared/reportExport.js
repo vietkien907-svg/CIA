@@ -23,6 +23,76 @@ function todayVnString() {
 export function buildReportDefinition(reportId, scopeLabel, datasets) {
   const { summary = [], fuel = [], assignments = [], vehicles = [], requests = [], budgetRows = [] } = datasets;
 
+  if (reportId === 'monthly_fuel_matrix') {
+    const yearMatch = String(scopeLabel || '').match(/\d{4}/);
+    const targetYear = yearMatch ? yearMatch[0] : String(new Date().getFullYear());
+    const monthKeys = Array.from({ length: 12 }, (_, i) => `m${i + 1}`);
+    const monthTotals = Object.fromEntries(monthKeys.map((k) => [k, 0]));
+    let grandCost = 0;
+    let grandLit = 0;
+
+    const rows = vehicles.map((v, idx) => {
+      const myBills = fuel.filter((f) => {
+        const matchVeh = f.ma_xe === v.ma_xe || f.bien_kiem_soat === v.bien_kiem_soat;
+        const matchYear = !f.ngay_do || String(f.ngay_do).startsWith(targetYear);
+        return matchVeh && matchYear;
+      });
+      const perMonth = Object.fromEntries(monthKeys.map((k) => [k, 0]));
+      let vehCost = 0;
+      let vehLit = 0;
+      myBills.forEach((f) => {
+        const m = Number(String(f.ngay_do || '').slice(5, 7));
+        const cost = Number(f.thanh_tien || 0);
+        const lit = Number(f.so_lit || 0);
+        if (m >= 1 && m <= 12) {
+          perMonth[`m${m}`] += cost;
+          monthTotals[`m${m}`] += cost;
+        }
+        vehCost += cost;
+        vehLit += lit;
+      });
+      grandCost += vehCost;
+      grandLit += vehLit;
+      return {
+        stt: idx + 1,
+        bks: v.bien_kiem_soat,
+        type: v.loai_xe,
+        ...perMonth,
+        totalLit: Number(vehLit.toFixed(1)),
+        totalCost: vehCost,
+      };
+    });
+
+    return {
+      sheetName: `TongHop_12Thang_${targetYear}`,
+      title: `BẢNG TỔNG HỢP HÓA ĐƠN NHIÊN LIỆU THEO 12 THÁNG NĂM ${targetYear}`,
+      subtitle: `Tự động gom chứng từ từng xe vào đúng cột tháng · Phạm vi: ${scopeLabel}`,
+      columns: [
+        { header: 'STT', key: 'stt', width: 5, align: 'center' },
+        { header: 'Biển kiểm soát', key: 'bks', width: 14, align: 'center' },
+        { header: 'Chủng loại xe', key: 'type', width: 24, align: 'left' },
+        ...monthKeys.map((k, idx) => ({
+          header: `T${idx + 1}`,
+          key: k,
+          width: 12,
+          align: 'right',
+          numFmt: '#,##0',
+        })),
+        { header: 'Tổng lít', key: 'totalLit', width: 11, align: 'right', numFmt: '#,##0.0' },
+        { header: 'Tổng năm (VNĐ)', key: 'totalCost', width: 17, align: 'right', numFmt: '#,##0' },
+      ],
+      rows,
+      totalRow: {
+        stt: '',
+        bks: 'TỔNG CỘNG',
+        type: `Toàn đội (${vehicles.length} xe)`,
+        ...monthTotals,
+        totalLit: Number(grandLit.toFixed(1)),
+        totalCost: grandCost,
+      },
+    };
+  }
+
   if (reportId === 'budget_forecast') {
     const sumKm = budgetRows.reduce((s, r) => s + Number(r.km || 0), 0);
     const sumLit = budgetRows.reduce((s, r) => s + Number(r.liters || 0), 0);

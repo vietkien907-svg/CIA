@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, LogOut, X } from 'lucide-react';
+import { KeyRound, LogOut, X, ChevronDown, ChevronRight } from 'lucide-react';
 import { apiFetch, getSavedUser, clearSession } from './shared/api';
 import { NAV_ITEMS, getDefaultPageForRole } from './shared/rbacConfig';
 import LoginPage from './features/auth/LoginPage';
@@ -20,6 +20,12 @@ export default function App() {
     return u ? getDefaultPageForRole(u.role) : 'dashboard';
   });
   const [pendingApprovalCount, setPendingApprovalCount] = useState(0);
+  const [driverNewOrderCount, setDriverNewOrderCount] = useState(0);
+  const [expandedModule, setExpandedModule] = useState(() => {
+    const u = getSavedUser();
+    return u ? getDefaultPageForRole(u.role) : null;
+  });
+  const [subTabs, setSubTabs] = useState({});
   const [showPwdModal, setShowPwdModal] = useState(false);
   const [pwdForm, setPwdForm] = useState({ oldPassword: '', newPassword: '', confirm: '' });
   const [pwdMsg, setPwdMsg] = useState('');
@@ -27,7 +33,26 @@ export default function App() {
 
   const refreshPendingCount = useCallback(async (activeUser) => {
     const u = activeUser || user;
-    if (!u || !['LD_DON_VI', 'BAN_GIAM_DOC', 'LD_PHONG_7', 'LD_PHONG_8'].includes(u.role)) {
+    if (!u) {
+      setPendingApprovalCount(0);
+      setDriverNewOrderCount(0);
+      return;
+    }
+    if (u.role === 'LAI_XE') {
+      setPendingApprovalCount(0);
+      try {
+        const list = await apiFetch('/assignments');
+        const unread = list.filter(
+          (o) => !o.da_nhan_thong_bao && ['DA_BAN_HANH', 'DANG_THUC_HIEN'].includes(o.trang_thai)
+        ).length;
+        setDriverNewOrderCount(unread);
+      } catch {
+        setDriverNewOrderCount(0);
+      }
+      return;
+    }
+    setDriverNewOrderCount(0);
+    if (!['LD_DON_VI', 'BAN_GIAM_DOC', 'LD_PHONG_7', 'LD_PHONG_8'].includes(u.role)) {
       setPendingApprovalCount(0);
       return;
     }
@@ -57,8 +82,10 @@ export default function App() {
     return (
       <LoginPage
         onLogin={(u) => {
+          const defPage = getDefaultPageForRole(u.role);
           setUser(u);
-          setPage(getDefaultPageForRole(u.role));
+          setPage(defPage);
+          setExpandedModule(defPage);
         }}
       />
     );
@@ -66,6 +93,30 @@ export default function App() {
 
   const allowedNav = NAV_ITEMS.filter((item) => item.roles.includes(user.role));
   const safePage = allowedNav.some((i) => i.id === page) ? page : getDefaultPageForRole(user.role);
+
+  function handleModuleClick(item) {
+    const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+    if (!hasChildren) {
+      setPage(item.id);
+      setExpandedModule(null);
+      return;
+    }
+    if (expandedModule === item.id) {
+      setExpandedModule(null);
+    } else {
+      setExpandedModule(item.id);
+      setPage(item.id);
+      if (!subTabs[item.id] && item.children[0]) {
+        setSubTabs((prev) => ({ ...prev, [item.id]: item.children[0].id }));
+      }
+    }
+  }
+
+  function handleSubClick(modId, subId) {
+    setPage(modId);
+    setExpandedModule(modId);
+    setSubTabs((prev) => ({ ...prev, [modId]: subId }));
+  }
 
   const initials = (user.fullName || 'ND')
     .split(' ')
@@ -103,44 +154,99 @@ export default function App() {
   return (
     <div className="h-screen w-screen flex overflow-hidden bg-white">
       {/* Left Sidebar matching Institutional Forest-Green Light Theme (#F6F8F7) */}
-      <aside className="w-[238px] shrink-0 bg-[#F6F8F7] border-r border-[#E2E7E4] flex flex-col justify-between">
-        <div>
-          <div className="px-4 pt-5 pb-4 flex flex-col items-center text-center border-b border-[#E8EDE9]">
+      {/* Left Sidebar: Vertical Single-Open Push-Down Accordion (No Scrollbar, Crisp SVG, Larger Typography) */}
+      <aside className="w-[272px] shrink-0 bg-[#F7F9F8] border-r border-[#E2E7E4] flex flex-col justify-between h-full">
+        <div className="flex flex-col min-h-0 flex-1">
+          <div className="px-5 pt-5 pb-4 flex flex-col items-center text-center border-b border-[#E6ECE8] shrink-0">
             <img
               src="/logo-hoc-vien.png"
               alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
               className="w-16 h-16 rounded-full object-contain mb-2.5"
             />
-            <div className="text-[13.5px] font-semibold text-[#1B2420] leading-snug">
-              Quản lý phương tiện<br />công vụ
+            <div className="text-center px-1 leading-snug">
+              <div className="text-[12px] font-medium text-[#5E6B64]">Phần mềm</div>
+              <div className="text-[14.5px] font-bold text-[#1B2420] mt-0.5">Quản lý phương tiện Công vụ</div>
             </div>
           </div>
 
-          <nav className="p-3 space-y-1">
+          <nav className="px-3 py-3.5 space-y-1 no-scrollbar overflow-y-auto flex-1">
             {allowedNav.map((item) => {
               const Icon = item.icon;
-              const active = safePage === item.id;
-              const showBadge = item.id === 'approvals' && pendingApprovalCount > 0;
+              const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+              const isModActive = safePage === item.id;
+              const isOpen = hasChildren && expandedModule === item.id;
+              const badgeCount =
+                item.id === 'approvals'
+                  ? pendingApprovalCount
+                  : item.id === 'driver'
+                  ? driverNewOrderCount
+                  : 0;
+              const activeSubId = subTabs[item.id] || item.children?.[0]?.id;
+
               return (
-                <button
-                  key={item.id}
-                  onClick={() => setPage(item.id)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-[13.5px] text-left cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-[#E3EDE7] text-[#1F4E34] font-semibold'
-                      : 'text-[#2C3E35] hover:bg-[#ECF2EE]'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  {showBadge && (
-                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#275D3E] text-white text-[11px] font-semibold inline-flex items-center justify-center shrink-0">
-                      {pendingApprovalCount}
+                <div key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleModuleClick(item)}
+                    className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[14.5px] text-left cursor-pointer transition-colors ${
+                      isModActive
+                        ? 'bg-[#E6F0EA] text-[#1D4E35] font-semibold'
+                        : 'text-[#2C3E35] hover:bg-[#EDF3EF] font-medium'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <Icon
+                        className={`w-[18px] h-[18px] shrink-0 ${
+                          isModActive ? 'text-[#265840]' : 'text-[#5A6B62]'
+                        }`}
+                        strokeWidth={1.8}
+                      />
+                      <span className="truncate">{item.label}</span>
                     </span>
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      {badgeCount > 0 && (
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#2E6B4E] text-white text-[11px] font-semibold inline-flex items-center justify-center">
+                          {badgeCount}
+                        </span>
+                      )}
+                      {hasChildren && (
+                        <span className="text-[#5E6B64]">
+                          {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+
+                  {hasChildren && (
+                    <div
+                      className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                        isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="mt-1 ml-5 pl-3 border-l-[1.5px] border-[#CFE0D6] space-y-0.5 pb-1.5">
+                          {item.children.map((sub) => {
+                            const subActive = isModActive && activeSubId === sub.id;
+                            return (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                onClick={() => handleSubClick(item.id, sub.id)}
+                                className={`w-full text-left px-3 py-2 rounded-lg text-[13.5px] cursor-pointer transition-colors ${
+                                  subActive
+                                    ? 'bg-white text-[#1D4E35] font-semibold border border-[#D4E4DA]'
+                                    : 'text-[#4B5751] hover:bg-[#EDF3EF] hover:text-[#1B2420]'
+                                }`}
+                              >
+                                {sub.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
                   )}
-                </button>
+                </div>
               );
             })}
           </nav>
@@ -178,22 +284,30 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 min-w-0 h-full overflow-hidden bg-white">
-        {safePage === 'dashboard' && <DashboardPage user={user} onNavigate={setPage} />}
-        {safePage === 'requests' && (
-          <RequestsPage user={user} mode="requests" onApprovalsChanged={() => refreshPendingCount(user)} />
-        )}
-        {safePage === 'approvals' && (
-          <RequestsPage user={user} mode="approvals" onApprovalsChanged={() => refreshPendingCount(user)} />
-        )}
-        {safePage === 'dispatch' && <DispatchPage />}
-        {safePage === 'map' && <MapPage />}
-        {safePage === 'driver' && <DriverPage />}
-        {safePage === 'assets' && <AssetsPage />}
-        {safePage === 'accounting' && <AccountingPage />}
-        {safePage === 'reports' && <ReportsAdminPage user={user} />}
-        {safePage === 'settings' && <SettingsPage user={user} />}
+      {/* Main Content Area với nền ảnh Học viện KT&CN An ninh phủ lớp trắng mờ nhẹ để giữ độ đọc sắc nét */}
+      <main
+        className="flex-1 min-w-0 h-full overflow-hidden relative bg-cover bg-center"
+        style={{ backgroundImage: "url('/bg-hoc-vien.jpg')" }}
+      >
+        <div className="absolute inset-0 bg-white/86 backdrop-blur-[1.5px] pointer-events-none" />
+        <div className="relative z-10 h-full w-full overflow-hidden">
+          {safePage === 'dashboard' && <DashboardPage user={user} onNavigate={setPage} />}
+          {safePage === 'requests' && (
+            <RequestsPage user={user} mode="requests" onApprovalsChanged={() => refreshPendingCount(user)} />
+          )}
+          {safePage === 'approvals' && (
+            <RequestsPage user={user} mode="approvals" onApprovalsChanged={() => refreshPendingCount(user)} />
+          )}
+          {safePage === 'dispatch' && <DispatchPage initialTab={subTabs.dispatch} />}
+          {safePage === 'map' && <MapPage />}
+          {safePage === 'driver' && (
+            <DriverPage initialTab={subTabs.driver} onOrdersChanged={() => refreshPendingCount(user)} />
+          )}
+          {safePage === 'assets' && <AssetsPage initialTab={subTabs.assets} />}
+          {safePage === 'accounting' && <AccountingPage initialTab={subTabs.accounting} />}
+          {safePage === 'reports' && <ReportsAdminPage user={user} />}
+          {safePage === 'settings' && <SettingsPage user={user} initialTab={subTabs.settings} />}
+        </div>
       </main>
 
       {/* Modal Đổi mật khẩu (F01 / UI-01) */}

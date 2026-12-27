@@ -1,5 +1,5 @@
 // Standalone Frontend Mock API Engine (persisted in localStorage — no Backend required)
-const DB_STORAGE_KEY = 'fleet_frontend_mock_db_v6';
+const DB_STORAGE_KEY = 'fleet_frontend_mock_db_v7';
 
 export function getToken() {
   return localStorage.getItem('fleet_token');
@@ -101,16 +101,18 @@ function createInitialDb() {
     { ma_nguoi_dung: 3, ma_don_vi: 1, ma_vai_tro: 3, ho_ten: 'Đại tá Trần Minh Quang', chuc_vu: 'Phó Giám đốc Học viện', ten_dang_nhap: 'bangiamdoc', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
     { ma_nguoi_dung: 4, ma_don_vi: 2, ma_vai_tro: 4, ho_ten: 'Trung tá Lê Quốc Bảo', chuc_vu: 'Cán bộ Phòng 7 (Phụ trách phương tiện)', ten_dang_nhap: 'phong7', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
     { ma_nguoi_dung: 8, ma_don_vi: 2, ma_vai_tro: 7, ho_ten: 'Thượng tá Hoàng Đình Tuấn', chuc_vu: 'Trưởng Phòng 7 (Phòng Hậu cần)', ten_dang_nhap: 'ldphong7', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
-    { ma_nguoi_dung: 5, ma_don_vi: 2, ma_vai_tro: 5, ho_ten: 'Nguyễn Văn Tài', chuc_vu: 'Lái xe hạng D', ten_dang_nhap: 'laixe1', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
-    { ma_nguoi_dung: 6, ma_don_vi: 2, ma_vai_tro: 5, ho_ten: 'Phạm Đức Mạnh', chuc_vu: 'Lái xe hạng C', ten_dang_nhap: 'laixe2', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
+    { ma_nguoi_dung: 5, ma_don_vi: 2, ma_vai_tro: 5, ho_ten: 'Nguyễn Văn Tài', chuc_vu: 'Lái xe hạng D (80A-012.34)', ten_dang_nhap: 'laixe1', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
+    { ma_nguoi_dung: 6, ma_don_vi: 2, ma_vai_tro: 5, ho_ten: 'Phạm Đức Mạnh', chuc_vu: 'Lái xe hạng C (80A-018.56)', ten_dang_nhap: 'laixe2', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
+    { ma_nguoi_dung: 9, ma_don_vi: 2, ma_vai_tro: 5, ho_ten: 'Hoàng Văn Bình', chuc_vu: 'Lái xe hạng B2 (80A-025.68)', ten_dang_nhap: 'laixe3', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
+    { ma_nguoi_dung: 10, ma_don_vi: 2, ma_vai_tro: 5, ho_ten: 'Vũ Đình Kiên', chuc_vu: 'Lái xe hạng E (80A-077.12)', ten_dang_nhap: 'laixe4', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
     { ma_nguoi_dung: 7, ma_don_vi: 2, ma_vai_tro: 6, ho_ten: 'Đỗ Hoài Nam', chuc_vu: 'Quản trị hệ thống CNTT', ten_dang_nhap: 'admin', mat_khau: '123456', trang_thai: 'HOAT_DONG' },
   ];
 
   const drivers = [
-    { ma_lai_xe: 1, ma_nguoi_dung: 5, ho_ten: 'Nguyễn Văn Tài', so_dien_thoai: '0912.111.005', hang_gplx: 'D', han_gplx: '2029-08-15', trang_thai: 'SAN_SANG' },
-    { ma_lai_xe: 2, ma_nguoi_dung: 6, ho_ten: 'Phạm Đức Mạnh', so_dien_thoai: '0912.111.006', hang_gplx: 'C', han_gplx: '2028-11-20', trang_thai: 'SAN_SANG' },
-    { ma_lai_xe: 3, ma_nguoi_dung: null, ho_ten: 'Hoàng Văn Bình', so_dien_thoai: '0912.111.008', hang_gplx: 'B2', han_gplx: '2030-03-10', trang_thai: 'SAN_SANG' },
-    { ma_lai_xe: 4, ma_nguoi_dung: null, ho_ten: 'Vũ Đình Kiên', so_dien_thoai: '0912.111.009', hang_gplx: 'E', han_gplx: '2027-06-30', trang_thai: 'SAN_SANG' },
+    { ma_lai_xe: 1, ma_nguoi_dung: 5, ma_xe_phu_trach: 1, ho_ten: 'Nguyễn Văn Tài', so_dien_thoai: '0912.111.005', hang_gplx: 'D', han_gplx: '2029-08-15', trang_thai: 'SAN_SANG' },
+    { ma_lai_xe: 2, ma_nguoi_dung: 6, ma_xe_phu_trach: 3, ho_ten: 'Phạm Đức Mạnh', so_dien_thoai: '0912.111.006', hang_gplx: 'C', han_gplx: '2028-11-20', trang_thai: 'SAN_SANG' },
+    { ma_lai_xe: 3, ma_nguoi_dung: 9, ma_xe_phu_trach: 15, ho_ten: 'Hoàng Văn Bình', so_dien_thoai: '0912.111.008', hang_gplx: 'B2', han_gplx: '2030-03-10', trang_thai: 'SAN_SANG' },
+    { ma_lai_xe: 4, ma_nguoi_dung: 10, ma_xe_phu_trach: 7, ho_ten: 'Vũ Đình Kiên', so_dien_thoai: '0912.111.009', hang_gplx: 'E', han_gplx: '2027-06-30', trang_thai: 'SAN_SANG' },
   ];
 
   // Đúng cơ cấu đội xe thực tế (16 xe): 4 xe 7 chỗ, 2 xe 45 chỗ, 3 xe 29 chỗ, 3 xe thùng, 2 cứu thương, 2 xe 4 chỗ
@@ -317,7 +319,15 @@ function enrichRequest(db, r) {
     .map((o) => {
       const v = db.vehicles.find((x) => x.ma_xe === o.ma_xe);
       const d = db.drivers.find((x) => x.ma_lai_xe === o.ma_lai_xe);
-      return { ...o, bien_kiem_soat: v?.bien_kiem_soat, loai_xe: v?.loai_xe, ten_lai_xe: d?.ho_ten };
+      return {
+        ...o,
+        bien_kiem_soat: v?.bien_kiem_soat || '',
+        loai_xe: v?.loai_xe || '',
+        loai_nhien_lieu: v?.loai_nhien_lieu || '',
+        dinh_muc: v?.dinh_muc ?? null,
+        ten_lai_xe: d?.ho_ten || '',
+        sdt_lai_xe: d?.so_dien_thoai || '',
+      };
     });
   return {
     ...r,
@@ -332,18 +342,39 @@ function enrichRequest(db, r) {
 function enrichAssignment(db, o) {
   const req = db.requests.find((r) => r.ma_phieu === o.ma_phieu);
   const unit = req ? db.units.find((u) => u.ma_don_vi === req.ma_don_vi) : null;
+  const author = req ? db.users.find((u) => u.ma_nguoi_dung === req.ma_nguoi_de_nghi) : null;
+  const approvals = req
+    ? db.approvals
+        .filter((a) => a.ma_phieu === req.ma_phieu)
+        .map((a) => ({
+          ...a,
+          nguoi_duyet: db.users.find((u) => u.ma_nguoi_dung === a.ma_nguoi_duyet)?.ho_ten || 'Người duyệt',
+        }))
+    : [];
   const v = db.vehicles.find((x) => x.ma_xe === o.ma_xe);
   const d = db.drivers.find((x) => x.ma_lai_xe === o.ma_lai_xe);
   return {
     ...o,
     so_phieu: req?.so_phieu || '',
+    nguoi_de_nghi: req?.ten_nguoi_de_nghi || author?.ho_ten || '',
+    so_dien_thoai_lien_he: req?.so_dien_thoai_lien_he || '',
+    so_xe: req?.so_xe ?? 1,
+    so_cho: req?.so_cho ?? v?.so_cho ?? 7,
+    so_nguoi: req?.so_nguoi ?? 1,
+    tg_di_du_kien: req?.tg_di_du_kien || o.khung_gio_bat_dau,
+    tg_ve_du_kien: req?.tg_ve_du_kien || o.khung_gio_ket_thuc,
     noi_dung_cong_tac: req?.noi_dung_cong_tac || '',
     lo_trinh_di: req?.lo_trinh_di || '',
     lo_trinh_ve: req?.lo_trinh_ve || '',
     ten_don_vi: unit?.ten_don_vi || '',
     bien_kiem_soat: v?.bien_kiem_soat || '',
     loai_xe: v?.loai_xe || '',
+    loai_nhien_lieu: v?.loai_nhien_lieu || '',
+    ma_thiet_bi_iot: v?.ma_thiet_bi_iot || '',
+    dinh_muc: v?.dinh_muc ?? null,
     ten_lai_xe: d?.ho_ten || '',
+    sdt_lai_xe: d?.so_dien_thoai || '',
+    approvals,
   };
 }
 
@@ -372,10 +403,82 @@ export async function apiFetch(path, options = {}) {
     }));
   }
 
-  // AUTH — Tự động phân quyền Cán bộ Phòng 7 / Lãnh đạo Phòng 7 dựa trên đơn vị chọn (P7 = ma_don_vi 2)
+  // RESOLVE LICENSE PLATE -> DRIVER (Đăng nhập bằng quét biển số xe cho Lái xe)
+  if (cleanPath === '/auth/resolve-plate' && method === 'POST') {
+    const rawPlate = String(body.plate || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!rawPlate) throw new Error('Không nhận diện được biển kiểm soát hợp lệ');
+    const vehicle = db.vehicles.find(
+      (v) => v.bien_kiem_soat.toUpperCase().replace(/[^A-Z0-9]/g, '') === rawPlate
+    );
+    if (!vehicle) {
+      throw new Error(`Không tìm thấy phương tiện mang biển số ${body.plate} trong danh mục Học viện T07`);
+    }
+    // Ưu tiên lái xe đang được phân công Lệnh hiệu lực trên xe này; nếu chưa có lệnh -> lấy lái xe phụ trách chính
+    const activeOrder = db.assignments.find(
+      (a) => a.ma_xe === vehicle.ma_xe && ['DANG_THUC_HIEN', 'DA_BAN_HANH'].includes(a.trang_thai)
+    );
+    const driver = activeOrder
+      ? db.drivers.find((d) => d.ma_lai_xe === activeOrder.ma_lai_xe)
+      : db.drivers.find((d) => d.ma_xe_phu_trach === vehicle.ma_xe);
+    if (!driver || !driver.ma_nguoi_dung) {
+      throw new Error(
+        `Xe ${vehicle.bien_kiem_soat} (${vehicle.loai_xe}) hiện chưa gán tài khoản lái xe phụ trách — vui lòng liên hệ Đội xe Phòng 7`
+      );
+    }
+    const account = db.users.find(
+      (u) => u.ma_nguoi_dung === driver.ma_nguoi_dung && u.ma_vai_tro === 5 && u.trang_thai === 'HOAT_DONG'
+    );
+    if (!account) {
+      throw new Error(`Tài khoản lái xe của biển số ${vehicle.bien_kiem_soat} không hợp lệ hoặc đang bị khóa`);
+    }
+    return {
+      username: account.ten_dang_nhap,
+      driverName: driver.ho_ten,
+      licenseClass: driver.hang_gplx,
+      vehicle: {
+        ma_xe: vehicle.ma_xe,
+        bien_kiem_soat: vehicle.bien_kiem_soat,
+        loai_xe: vehicle.loai_xe,
+        ma_thiet_bi_iot: vehicle.ma_thiet_bi_iot,
+      },
+      activeOrder: activeOrder
+        ? { so_lenh: activeOrder.so_lenh, trang_thai: activeOrder.trang_thai }
+        : null,
+      matchSource: activeOrder ? 'LENH_DIEU_XE' : 'XE_PHU_TRACH',
+    };
+  }
+
+  // AUTH — Tự động phân quyền Cán bộ Phòng 7 / Lãnh đạo Phòng 7 + Chống Brute-Force khóa tạm 15 phút sau 5 lần sai
   if (cleanPath === '/auth/login' && method === 'POST') {
+    const cleanUsername = String(body.username || '').trim().toLowerCase();
+    db.loginAttempts = db.loginAttempts || {};
+    const rec = db.loginAttempts[cleanUsername] || { count: 0, lockedUntil: 0 };
+    if (rec.lockedUntil && rec.lockedUntil > Date.now()) {
+      const mins = Math.ceil((rec.lockedUntil - Date.now()) / 60000);
+      throw new Error(`Tài khoản đang tạm khóa do nhập sai nhiều lần. Vui lòng thử lại sau ${mins} phút.`);
+    }
+
     const u = db.users.find((x) => x.ten_dang_nhap === body.username && x.trang_thai === 'HOAT_DONG');
-    if (!u || u.mat_khau !== body.password) throw new Error('Sai tên đăng nhập, mật khẩu hoặc tài khoản đã bị khóa');
+    if (!u || u.mat_khau !== body.password) {
+      rec.count = (rec.count || 0) + 1;
+      if (rec.count >= 5) {
+        rec.lockedUntil = Date.now() + 15 * 60 * 1000;
+        db.loginAttempts[cleanUsername] = rec;
+        pushAudit(
+          db,
+          { id: u?.ma_nguoi_dung || 0, fullName: u?.ho_ten || cleanUsername },
+          'CANH_BAO_BRUTE_FORCE',
+          cleanUsername,
+          'Khóa tạm thời 15 phút sau 5 lần nhập sai mật khẩu liên tiếp'
+        );
+        saveDb(db);
+        throw new Error('Nhập sai quá 5 lần liên tiếp. Tài khoản tạm khóa 15 phút và đã ghi nhật ký cảnh báo!');
+      }
+      db.loginAttempts[cleanUsername] = rec;
+      saveDb(db);
+      throw new Error(`Sai tên đăng nhập hoặc mật khẩu (còn ${5 - rec.count} lần thử trước khi khóa tạm)`);
+    }
+    delete db.loginAttempts[cleanUsername];
     const baseRole = db.roles.find((r) => r.ma_vai_tro === u.ma_vai_tro);
     const selectedUnitId =
       ['CAN_BO', 'LD_DON_VI'].includes(baseRole.ma_code) && body.unitId ? Number(body.unitId) : u.ma_don_vi;
@@ -423,7 +526,15 @@ export async function apiFetch(path, options = {}) {
       unitId: unit?.ma_don_vi || u.ma_don_vi,
       unitName: unit?.ten_don_vi || '',
     };
-    pushAudit(db, userObj, 'DANG_NHAP', u.ten_dang_nhap, `Đăng nhập ${userObj.roleName}`);
+    pushAudit(
+      db,
+      userObj,
+      body.scannedPlate ? 'DANG_NHAP_QUET_BIEN_SO' : 'DANG_NHAP',
+      body.scannedPlate ? `${u.ten_dang_nhap} (${body.scannedPlate})` : u.ten_dang_nhap,
+      body.scannedPlate
+        ? `Lái xe đăng nhập qua quét BKS ${body.scannedPlate} (xác thực 2 lớp PIN)`
+        : `Đăng nhập ${userObj.roleName}`
+    );
     saveDb(db);
     return { token: `mock-token-${u.ma_nguoi_dung}`, user: userObj };
   }
@@ -431,7 +542,10 @@ export async function apiFetch(path, options = {}) {
   if (cleanPath === '/auth/change-password' && method === 'POST') {
     const u = db.users.find((x) => x.ma_nguoi_dung === currentUser?.id);
     if (!u || u.mat_khau !== body.oldPassword) throw new Error('Mật khẩu hiện tại không chính xác');
-    if (!body.newPassword || body.newPassword.length < 6) throw new Error('Mật khẩu mới phải từ 6 ký tự trở lên');
+    const np = String(body.newPassword || '');
+    if (np.length < 8 || !/[A-Z]/.test(np) || !/[a-z]/.test(np) || !/[0-9]/.test(np)) {
+      throw new Error('Mật khẩu mới phải từ 8 ký tự trở lên, gồm chữ in hoa, chữ thường và chữ số');
+    }
     u.mat_khau = body.newPassword;
     pushAudit(db, currentUser, 'DOI_MAT_KHAU', u.ten_dang_nhap, 'Người dùng tự đổi mật khẩu');
     saveDb(db);
@@ -736,8 +850,20 @@ export async function apiFetch(path, options = {}) {
     return { ok: true, trang_thai: o.trang_thai };
   }
 
-  // VEHICLES & DRIVERS
-  if (cleanPath === '/vehicles' && method === 'GET') return db.vehicles;
+  // VEHICLES & DRIVERS (Phân quyền chặt: Lái xe chỉ thấy đúng xe phụ trách & xe được phân công)
+  if (cleanPath === '/vehicles' && method === 'GET') {
+    if (currentUser?.role === 'LAI_XE') {
+      const drv = db.drivers.find((d) => d.ma_nguoi_dung === currentUser.id);
+      if (!drv) return [];
+      const allowedIds = new Set();
+      if (drv.ma_xe_phu_trach) allowedIds.add(drv.ma_xe_phu_trach);
+      db.assignments
+        .filter((a) => a.ma_lai_xe === drv.ma_lai_xe && ['DA_BAN_HANH', 'DANG_THUC_HIEN'].includes(a.trang_thai))
+        .forEach((a) => allowedIds.add(a.ma_xe));
+      return db.vehicles.filter((v) => allowedIds.has(v.ma_xe));
+    }
+    return db.vehicles;
+  }
   if (cleanPath === '/vehicles' && method === 'POST') {
     const id = Math.max(0, ...db.vehicles.map((v) => v.ma_xe)) + 1;
     db.vehicles.push({
@@ -768,7 +894,22 @@ export async function apiFetch(path, options = {}) {
   }
   const techMatch = cleanPath.match(/^\/vehicles\/(\d+)\/tech-mode$/);
   if (techMatch && method === 'POST') {
-    const v = db.vehicles.find((x) => x.ma_xe === Number(techMatch[1]));
+    const vId = Number(techMatch[1]);
+    if (currentUser?.role === 'LAI_XE') {
+      const drv = db.drivers.find((d) => d.ma_nguoi_dung === currentUser.id);
+      const allowed = new Set(
+        [
+          drv?.ma_xe_phu_trach,
+          ...db.assignments
+            .filter((a) => a.ma_lai_xe === drv?.ma_lai_xe && ['DA_BAN_HANH', 'DANG_THUC_HIEN'].includes(a.trang_thai))
+            .map((a) => a.ma_xe),
+        ].filter(Boolean)
+      );
+      if (!allowed.has(vId)) {
+        throw new Error('Không có quyền thao tác với phương tiện không được phân công');
+      }
+    }
+    const v = db.vehicles.find((x) => x.ma_xe === vId);
     if (v) {
       v.che_do_ky_thuat = body.mode || null;
       pushAudit(db, currentUser, body.mode ? 'BAT_CHE_DO_KY_THUAT' : 'TAT_CHE_DO_KY_THUAT', v.bien_kiem_soat, body.mode || 'Tắt chế độ');
@@ -800,6 +941,9 @@ export async function apiFetch(path, options = {}) {
       odo_luc_do: v?.so_km_hien_tai || 0,
       dinh_muc_du_kien: Number(norm.toFixed(1)),
       chenh_lech_pct: diff,
+      nguoi_nop: currentUser?.fullName || '',
+      anh_hoa_don_ten: body.anhHoaDonTen || '',
+      anh_hoa_don_data: body.anhHoaDonData || '',
       ghi_chu: body.ghiChu || (diff > 15 ? 'Vượt ngưỡng cảnh báo 15%' : 'Đạt định mức'),
     });
     pushAudit(db, currentUser, 'NHAP_HOA_DON_XANG', v?.bien_kiem_soat || `#${body.maXe}`, `${soLit}L (${diff}%)`);
@@ -834,14 +978,20 @@ export async function apiFetch(path, options = {}) {
     return { ok: true, trang_thai_kt: m.trang_thai_kt };
   }
 
-  // GPS (UC05)
+  // GPS (UC05 / UC09) — Phân quyền chặt: chỉ Ban GĐ, Phòng 7 xem toàn đội; Lái xe chỉ xem xe của chính mình; các vai trò khác bị chặn
   if (cleanPath === '/gps/active' && method === 'GET') {
-    return db.assignments
-      .filter((o) => o.trang_thai === 'DANG_THUC_HIEN')
-      .map((o) => ({
-        ...enrichAssignment(db, o),
-        points: db.gpsPoints.filter((p) => p.ma_lenh === o.ma_lenh),
-      }));
+    if (!['PHONG_7', 'LD_PHONG_7', 'BAN_GIAM_DOC', 'LAI_XE'].includes(currentUser?.role)) {
+      throw new Error('Không có quyền truy cập vị trí GPS phương tiện công vụ');
+    }
+    let activeOrders = db.assignments.filter((o) => o.trang_thai === 'DANG_THUC_HIEN');
+    if (currentUser?.role === 'LAI_XE') {
+      const drv = db.drivers.find((d) => d.ma_nguoi_dung === currentUser.id);
+      activeOrders = drv ? activeOrders.filter((o) => o.ma_lai_xe === drv.ma_lai_xe) : [];
+    }
+    return activeOrders.map((o) => ({
+      ...enrichAssignment(db, o),
+      points: db.gpsPoints.filter((p) => p.ma_lenh === o.ma_lenh),
+    }));
   }
   if (cleanPath === '/gps/ingest' && method === 'POST') {
     const v = db.vehicles.find((x) => x.ma_thiet_bi_iot === body.deviceId);

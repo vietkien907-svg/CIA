@@ -3,8 +3,11 @@ import { Plus } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
 import { StatusText } from '../../shared/StatusBadge';
 
-export default function AssetsPage() {
-  const [tab, setTab] = useState('vehicles');
+export default function AssetsPage({ initialTab }) {
+  const [tab, setTab] = useState(initialTab || 'vehicles');
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
   const [vehicles, setVehicles] = useState([]);
   const [drivers, setDrivers] = useState([]);
   const [fuel, setFuel] = useState([]);

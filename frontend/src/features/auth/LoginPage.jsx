@@ -1,13 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { LogIn } from 'lucide-react';
+import { LogIn, ScanLine, CheckCircle2 } from 'lucide-react';
 import { apiFetch, setSession } from '../../shared/api';
+import PlateScannerModal from './PlateScannerModal';
 
 const DEMO_ACCOUNTS = [
   { label: 'Cán bộ / Giảng viên', user: 'canbo', sub: 'P7: Đội xe / KT · P8: TC' },
   { label: 'Lãnh đạo đơn vị', user: 'lddonvi', sub: 'Trưởng / Phó đơn vị' },
   { label: 'Ban Giám đốc', user: 'bangiamdoc', sub: 'Ký duyệt chủ trương' },
-  { label: 'Lái xe', user: 'laixe1', sub: 'Nguyễn Văn Tài' },
+  { label: 'Lái xe (Theo BKS)', user: 'laixe1', sub: 'Chọn tài xế & biển số' },
   { label: 'Quản trị hệ thống', user: 'admin', sub: 'Tài khoản & Audit' },
+];
+
+const DRIVER_ACCOUNTS = [
+  { user: 'laixe1', label: 'Nguyễn Văn Tài · 80A-012.34 (Fortuner 7 chỗ)' },
+  { user: 'laixe2', label: 'Phạm Đức Mạnh · 80A-018.56 (Pajero 7 chỗ)' },
+  { user: 'laixe3', label: 'Hoàng Văn Bình · 80A-025.68 (Camry 4 chỗ)' },
+  { user: 'laixe4', label: 'Vũ Đình Kiên · 80A-077.12 (County 29 chỗ)' },
 ];
 
 export default function LoginPage({ onLogin }) {
@@ -16,6 +24,8 @@ export default function LoginPage({ onLogin }) {
   const [units, setUnits] = useState([]);
   const [unitId, setUnitId] = useState('2');
   const [subTeam, setSubTeam] = useState('DOI_XE');
+  const [showScanner, setShowScanner] = useState(false);
+  const [scannedInfo, setScannedInfo] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -26,6 +36,7 @@ export default function LoginPage({ onLogin }) {
   }, []);
 
   const needsUnitPicker = ['canbo', 'lddonvi'].includes(username.trim().toLowerCase());
+  const isDriverAccount = DRIVER_ACCOUNTS.some((d) => d.user === username.trim().toLowerCase());
   const selectedUnitObj = units.find((u) => String(u.ma_don_vi) === String(unitId));
   const needsP7SubTeam = username.trim().toLowerCase() === 'canbo' && selectedUnitObj?.ma_ky_hieu === 'P7';
 
@@ -41,6 +52,7 @@ export default function LoginPage({ onLogin }) {
           password,
           ...(needsUnitPicker ? { unitId: Number(unitId) } : {}),
           ...(needsP7SubTeam ? { subTeam } : {}),
+          ...(scannedInfo ? { scannedPlate: scannedInfo.vehicle.bien_kiem_soat } : {}),
         }),
       });
       setSession(data.token, data.user);
@@ -115,8 +127,8 @@ export default function LoginPage({ onLogin }) {
                 className="w-14 h-14 rounded-full object-contain"
               />
             </div>
-            <h1 className="text-[18px] font-semibold text-[#1B2420]">
-              Quản lý phương tiện công vụ
+            <h1 className="text-[17px] font-semibold text-[#1B2420] leading-snug">
+              Phần mềm Quản lý phương tiện Công vụ
             </h1>
             <p className="text-[12.5px] text-[#5E6B64] mt-0.5">
               Đăng nhập bằng tài khoản đơn vị được cấp
@@ -146,6 +158,46 @@ export default function LoginPage({ onLogin }) {
                 required
               />
             </div>
+
+            {isDriverAccount && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-[12.5px] font-medium text-[#2C3E35]">
+                    Tài xế &amp; Biển kiểm soát phụ trách
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowScanner(true)}
+                    className="text-[12px] font-semibold text-[#1F4E34] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <ScanLine className="w-3.5 h-3.5" />
+                    <span>Quét biển số xe</span>
+                  </button>
+                </div>
+                <select
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    setScannedInfo(null);
+                  }}
+                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] focus:outline-none focus:border-[#275D3E]"
+                >
+                  {DRIVER_ACCOUNTS.map((d) => (
+                    <option key={d.user} value={d.user}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+                {scannedInfo && (
+                  <div className="flex items-center gap-1.5 text-[12px] text-[#1F4E34] bg-[#F4F8F5] border border-[#B7D3C2] rounded-lg px-2.5 py-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      Đã quét BKS <strong>{scannedInfo.vehicle.bien_kiem_soat}</strong> → {scannedInfo.driverName} (nhập PIN/mật khẩu để vào)
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
 
             {needsUnitPicker && units.length > 0 && (
               <div>
@@ -218,6 +270,17 @@ export default function LoginPage({ onLogin }) {
               <LogIn className="w-4 h-4" />
               <span>{loading ? 'Đang đăng nhập...' : 'Đăng nhập'}</span>
             </button>
+
+            {isDriverAccount && (
+              <button
+                type="button"
+                onClick={() => setShowScanner(true)}
+                className="w-full h-9 border border-[#275D3E] text-[#1F4E34] hover:bg-[#F4F8F5] text-[13px] font-medium rounded-lg flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <ScanLine className="w-4 h-4" />
+                <span>Quét biển số xe (Đăng nhập Lái xe)</span>
+              </button>
+            )}
           </form>
 
           <div className="mt-5 pt-4 border-t border-[#E2E7E4]">
@@ -247,6 +310,17 @@ export default function LoginPage({ onLogin }) {
           </div>
         </div>
       </div>
+
+      {showScanner && (
+        <PlateScannerModal
+          onClose={() => setShowScanner(false)}
+          onResolved={(info) => {
+            setUsername(info.username);
+            setScannedInfo(info);
+            setShowScanner(false);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, ShieldCheck, Check, Lock, Unlock, Cpu } from 'lucide-react';
+import { Plus, ShieldCheck, Check, Lock, Unlock, Cpu, Search } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
 
 const RULES_STORAGE_KEY = 'fleet_regulations_v2';
@@ -31,8 +31,11 @@ function loadRules() {
   return DEFAULT_RULES;
 }
 
-export default function SettingsPage() {
-  const [tab, setTab] = useState('users');
+export default function SettingsPage({ initialTab }) {
+  const [tab, setTab] = useState(initialTab || 'users');
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
   const [rules, setRules] = useState(() => loadRules());
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -41,6 +44,8 @@ export default function SettingsPage() {
   const [audit, setAudit] = useState({ logs: [], integrity: null });
 
   const [showAddUser, setShowAddUser] = useState(false);
+  const [userSearch, setUserSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('ALL');
   const [newUser, setNewUser] = useState({ hoTen: '', tenDangNhap: '', chucVu: '', matKhau: '123456', maDonVi: '', maVaiTro: '' });
 
   const [showAddUnit, setShowAddUnit] = useState(false);
@@ -160,24 +165,25 @@ export default function SettingsPage() {
   }
 
   const tabs = [
-    { id: 'users', label: `Tài khoản & Phân quyền (${users.length})` },
+    { id: 'users', label: `Tài khoản (${users.length})` },
     { id: 'units', label: `Đơn vị (${units.length})` },
-    { id: 'iot', label: `Chứng chỉ IoT (${certs.length})` },
-    { id: 'audit', label: 'Nhật ký SHA-256' },
-    { id: 'rules', label: 'Quy chế & Định mức' },
+    { id: 'iot', label: `Thiết bị GPS (${certs.length})` },
+    { id: 'audit', label: 'Nhật ký Audit' },
+    { id: 'rules', label: 'Quy chế' },
   ];
 
+  const activeUsersCount = users.filter((u) => u.trang_thai === 'HOAT_DONG').length;
+  const lockedUsersCount = users.length - activeUsersCount;
+  const validCertsCount = certs.filter((c) => c.cert_status === 'HIEU_LUC').length;
+
   return (
-    <div className="flex flex-col h-full">
-      <div className="h-14 px-6 border-b border-[#E2E7E4] flex items-center justify-between bg-white shrink-0">
-        <div>
-          <h2 className="text-[19px] font-semibold text-[#1B2420]">Quản trị hệ thống & Bảo mật (UC10)</h2>
-          <div className="text-[11.5px] text-[#5E6B64]">Điều phối · Phê duyệt · Giám sát hành trình GPS/GNSS (IoT)</div>
-        </div>
-        <span className="text-[12px] text-[#5E6B64]">Tách quyền hoàn toàn khỏi dữ liệu hành trình GPS</span>
+    <div className="flex flex-col h-full bg-transparent">
+      <div className="h-14 px-6 border-b border-[#E4EAE6] flex items-center justify-between bg-white/92 backdrop-blur-xs shrink-0">
+        <h2 className="text-[18px] font-semibold text-[#1B2420]">Quản trị hệ thống &amp; Bảo mật</h2>
+        <span className="text-[12px] text-[#5E6B64]">Cách ly hoàn toàn khỏi dữ liệu bản đồ GPS</span>
       </div>
 
-      <div className="px-6 border-b border-[#E2E7E4] flex gap-6 bg-white shrink-0 overflow-x-auto">
+      <div className="px-6 border-b border-[#E4EAE6] flex gap-6 bg-white shrink-0 overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -188,7 +194,7 @@ export default function SettingsPage() {
             }}
             className={`py-3 text-[13.5px] border-b-2 whitespace-nowrap cursor-pointer ${
               tab === t.id
-                ? 'border-[#275D3E] text-[#1F4E34] font-semibold'
+                ? 'border-[#2E6B4E] text-[#2E6B4E] font-semibold'
                 : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
             }`}
           >
@@ -197,17 +203,73 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      <div className="p-6 space-y-5 overflow-y-auto">
-        {msg && <div className="bg-[#F4F8F5] border border-[#B7D3C2] text-[#1F4E34] px-4 py-2.5 rounded-lg text-[13px]">{msg}</div>}
+      <div className="p-6 space-y-4 overflow-y-auto">
+        {msg && <div className="bg-[#EEF5F1] border border-[#C6DFD1] text-[#265840] px-4 py-2.5 rounded-lg text-[13px]">{msg}</div>}
         {err && <div className="bg-[#FDF5F4] border border-[#E5B8B1] text-[#B84A39] px-4 py-2.5 rounded-lg text-[13px]">{err}</div>}
 
-        {/* TAB 1: Tài khoản & Phân quyền */}
-        {tab === 'users' && (
+        {/* TAB 1: Tài khoản & Phân quyền (Rút gọn 4 cột + Thống kê nhanh + Tìm/Lọc) */}
+        {tab === 'users' && (() => {
+          const q = userSearch.trim().toLowerCase();
+          const filteredUsers = users.filter((u) => {
+            const matchRole = roleFilter === 'ALL' || String(u.ma_vai_tro) === roleFilter;
+            const matchText =
+              !q ||
+              `${u.ho_ten} ${u.ten_dang_nhap} ${u.ten_don_vi} ${u.ten_vai_tro}`.toLowerCase().includes(q);
+            return matchRole && matchText;
+          });
+          return (
           <div className="space-y-4">
-            <div className="flex justify-end">
+            {/* Dải chỉ số gọn 1 hàng */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-3">
+                <div className="text-[11.5px] text-[#5E6B64]">Tổng tài khoản</div>
+                <div className="text-[18px] font-semibold text-[#1B2420] mt-0.5">{users.length}</div>
+              </div>
+              <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-3">
+                <div className="text-[11.5px] text-[#5E6B64]">Đang hoạt động</div>
+                <div className="text-[18px] font-semibold text-[#2E6B4E] mt-0.5">{activeUsersCount}</div>
+              </div>
+              <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-3">
+                <div className="text-[11.5px] text-[#5E6B64]">Đang bị khóa</div>
+                <div className="text-[18px] font-semibold text-[#B84A39] mt-0.5">{lockedUsersCount}</div>
+              </div>
+              <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-3">
+                <div className="text-[11.5px] text-[#5E6B64]">Chứng chỉ GPS hợp lệ</div>
+                <div className="text-[18px] font-semibold text-[#2E6B4E] mt-0.5">
+                  {validCertsCount}/{certs.length}
+                </div>
+              </div>
+            </div>
+
+            {/* Thanh tìm kiếm & lọc vai trò 1 dòng */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+                <div className="relative w-60 max-w-full">
+                  <Search className="w-3.5 h-3.5 text-[#76827B] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    placeholder="Tìm tên, tài khoản, đơn vị..."
+                    className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D4DCD7] bg-white text-[12.5px] text-[#1B2420] focus:outline-none focus:border-[#2E6B4E]"
+                  />
+                </div>
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[12.5px] text-[#1B2420] focus:outline-none focus:border-[#2E6B4E]"
+                >
+                  <option value="ALL">Tất cả vai trò ({users.length})</option>
+                  {roles.map((r) => (
+                    <option key={r.ma_vai_tro} value={String(r.ma_vai_tro)}>
+                      {r.ten_vai_tro}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <button
                 onClick={() => setShowAddUser((v) => !v)}
-                className="h-9 px-3.5 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3.5 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[12.5px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>{showAddUser ? 'Đóng' : 'Thêm tài khoản'}</span>
@@ -215,53 +277,68 @@ export default function SettingsPage() {
             </div>
 
             {showAddUser && (
-              <form onSubmit={handleAddUser} className="bg-white border border-[#DCE3DF] rounded-lg p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-[13px]">
-                <input required placeholder="Họ và tên *" value={newUser.hoTen} onChange={(e) => setNewUser({ ...newUser, hoTen: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
-                <input required placeholder="Tên đăng nhập *" value={newUser.tenDangNhap} onChange={(e) => setNewUser({ ...newUser, tenDangNhap: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
-                <input placeholder="Chức vụ" value={newUser.chucVu} onChange={(e) => setNewUser({ ...newUser, chucVu: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
-                <select value={newUser.maDonVi} onChange={(e) => setNewUser({ ...newUser, maDonVi: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-white">
+              <form onSubmit={handleAddUser} className="bg-white border border-[#DCE3DF] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-[13px]">
+                <input required placeholder="Họ và tên *" value={newUser.hoTen} onChange={(e) => setNewUser({ ...newUser, hoTen: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]" />
+                <input required placeholder="Tên đăng nhập *" value={newUser.tenDangNhap} onChange={(e) => setNewUser({ ...newUser, tenDangNhap: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]" />
+                <input placeholder="Chức vụ" value={newUser.chucVu} onChange={(e) => setNewUser({ ...newUser, chucVu: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]" />
+                <select value={newUser.maDonVi} onChange={(e) => setNewUser({ ...newUser, maDonVi: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]">
                   {units.map((u) => <option key={u.ma_don_vi} value={u.ma_don_vi}>{u.ten_don_vi}</option>)}
                 </select>
-                <select value={newUser.maVaiTro} onChange={(e) => setNewUser({ ...newUser, maVaiTro: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-white">
+                <select value={newUser.maVaiTro} onChange={(e) => setNewUser({ ...newUser, maVaiTro: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]">
                   {roles.map((r) => <option key={r.ma_vai_tro} value={r.ma_vai_tro}>{r.ten_vai_tro}</option>)}
                 </select>
-                <button type="submit" className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white font-medium cursor-pointer">
+                <button type="submit" className="h-9 px-4 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white font-medium cursor-pointer">
                   Tạo tài khoản (MK: 123456)
                 </button>
               </form>
             )}
 
-            <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+            <div className="border border-[#DFE6E2] rounded-xl overflow-hidden bg-white">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
-                    <th className="py-2.5 px-4">Họ tên · Chức vụ</th>
+                  <tr className="bg-[#F2F6F4] text-[#2C3E35] font-semibold border-b border-[#DFE6E2]">
                     <th className="py-2.5 px-4">Tài khoản</th>
-                    <th className="py-2.5 px-4">Vai trò</th>
-                    <th className="py-2.5 px-4">Đơn vị</th>
+                    <th className="py-2.5 px-4">Phân quyền</th>
                     <th className="py-2.5 px-4">Trạng thái</th>
                     <th className="py-2.5 px-4 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDF1EE] bg-white">
-                  {users.map((u) => (
+                <tbody className="divide-y divide-[#EEF2EF]">
+                  {filteredUsers.map((u) => (
                     <tr key={u.ma_nguoi_dung} className="hover:bg-[#F9FBFA]">
-                      <td className="py-3 px-4">
-                        <div className="font-medium text-[#1B2420]">{u.ho_ten}</div>
-                        {u.chuc_vu && <div className="text-[12px] text-[#5E6B64]">{u.chuc_vu}</div>}
+                      <td className="py-2.5 px-4">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-medium text-[#1B2420]">{u.ho_ten}</span>
+                          <code className="text-[11.5px] px-1.5 py-0.5 rounded bg-[#EEF5F1] text-[#265840] font-semibold">
+                            {u.ten_dang_nhap}
+                          </code>
+                        </div>
+                        {u.chuc_vu && <div className="text-[11.5px] text-[#6B7770] mt-0.5">{u.chuc_vu}</div>}
                       </td>
-                      <td className="py-3 px-4 font-mono text-[#1F4E34] font-semibold">{u.ten_dang_nhap}</td>
-                      <td className="py-3 px-4">{u.ten_vai_tro}</td>
-                      <td className="py-3 px-4 text-[#5E6B64]">{u.ten_don_vi}</td>
-                      <td className={`py-3 px-4 font-medium ${u.trang_thai === 'HOAT_DONG' ? 'text-[#2B7A4B]' : 'text-[#B84A39]'}`}>
-                        {u.trang_thai === 'HOAT_DONG' ? 'Hoạt động' : 'Đã khóa'}
+                      <td className="py-2.5 px-4">
+                        <div className="font-medium text-[#1B2420]">{u.ten_vai_tro}</div>
+                        <div className="text-[11.5px] text-[#6B7770]">{u.ten_don_vi}</div>
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-2.5 px-4 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
+                            u.trang_thai === 'HOAT_DONG' ? 'text-[#2E6B4E]' : 'text-[#B84A39]'
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              u.trang_thai === 'HOAT_DONG' ? 'bg-[#2E6B4E]' : 'bg-[#B84A39]'
+                            }`}
+                          />
+                          {u.trang_thai === 'HOAT_DONG' ? 'Hoạt động' : 'Đã khóa'}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
                         <button
                           onClick={() => toggleUserStatus(u)}
-                          className="h-8 px-2.5 rounded-md border border-[#D5DDD9] hover:bg-[#F7F9F8] text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                          className="h-8 px-2.5 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[12px] inline-flex items-center gap-1 cursor-pointer"
                         >
-                          {u.trang_thai === 'HOAT_DONG' ? <Lock className="w-3.5 h-3.5 text-[#B84A39]" /> : <Unlock className="w-3.5 h-3.5 text-[#2B7A4B]" />}
+                          {u.trang_thai === 'HOAT_DONG' ? <Lock className="w-3.5 h-3.5 text-[#B84A39]" /> : <Unlock className="w-3.5 h-3.5 text-[#2E6B4E]" />}
                           <span>{u.trang_thai === 'HOAT_DONG' ? 'Khóa' : 'Mở khóa'}</span>
                         </button>
                       </td>
@@ -271,7 +348,8 @@ export default function SettingsPage() {
               </table>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* TAB 2: Danh mục đơn vị */}
         {tab === 'units' && (
