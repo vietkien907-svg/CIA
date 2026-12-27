@@ -978,6 +978,49 @@ export async function apiFetch(path, options = {}) {
     return { ok: true, trang_thai_kt: m.trang_thai_kt };
   }
 
+  // DRIVER NOTIFICATIONS (Lệnh thông báo trực tiếp từ Phòng 7 / Ban GĐ xuống Lái xe)
+  if (cleanPath === '/driver-notifications' && method === 'GET') {
+    db.driverNotifications = db.driverNotifications || [];
+    let list = [...db.driverNotifications].reverse();
+    if (currentUser?.role === 'LAI_XE') {
+      const drv = db.drivers.find((d) => d.ma_nguoi_dung === currentUser.id);
+      list = drv ? list.filter((n) => !n.ma_lai_xe || n.ma_lai_xe === drv.ma_lai_xe) : [];
+    }
+    return list;
+  }
+  if (cleanPath === '/driver-notifications' && method === 'POST') {
+    if (!['PHONG_7', 'LD_PHONG_7', 'BAN_GIAM_DOC'].includes(currentUser?.role)) {
+      throw new Error('Chỉ Phòng 7 hoặc Ban Giám đốc mới được gửi lệnh thông báo tới lái xe');
+    }
+    db.driverNotifications = db.driverNotifications || [];
+    const id = Math.max(0, ...db.driverNotifications.map((n) => n.id)) + 1;
+    const item = {
+      id,
+      ma_xe: body.maXe || null,
+      bien_kiem_soat: body.bienKiemSoat || '',
+      ma_lai_xe: body.maLaiXe || null,
+      ten_lai_xe: body.tenLaiXe || '',
+      nguoi_gui: currentUser?.fullName || 'Phòng 7',
+      noi_dung: String(body.noiDung || '').trim(),
+      thoi_gian: nowLocal(),
+      da_doc: 0,
+    };
+    db.driverNotifications.push(item);
+    pushAudit(db, currentUser, 'GUI_THONG_BAO_LAI_XE', item.bien_kiem_soat || 'LAI_XE', `${item.ten_lai_xe}: ${item.noi_dung}`);
+    saveDb(db);
+    return item;
+  }
+  const notifReadMatch = cleanPath.match(/^\/driver-notifications\/(\d+)\/read$/);
+  if (notifReadMatch && method === 'POST') {
+    db.driverNotifications = db.driverNotifications || [];
+    const n = db.driverNotifications.find((x) => x.id === Number(notifReadMatch[1]));
+    if (n) {
+      n.da_doc = 1;
+      saveDb(db);
+    }
+    return { ok: true };
+  }
+
   // GPS (UC05 / UC09) — Phân quyền chặt: chỉ Ban GĐ, Phòng 7 xem toàn đội; Lái xe chỉ xem xe của chính mình; các vai trò khác bị chặn
   if (cleanPath === '/gps/active' && method === 'GET') {
     if (!['PHONG_7', 'LD_PHONG_7', 'BAN_GIAM_DOC', 'LAI_XE'].includes(currentUser?.role)) {

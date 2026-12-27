@@ -31,6 +31,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
   const [techDrawerOpen, setTechDrawerOpen] = useState(false);
   const [orders, setOrders] = useState([]);
   const [vehicles, setVehicles] = useState([]);
+  const [notifications, setNotifications] = useState([]);
   const [msg, setMsg] = useState('');
   const [odoInput, setOdoInput] = useState('');
   const [kmSplit, setKmSplit] = useState({ kmHn: '', kmV1: '', kmV2: '', kmV3: '' });
@@ -44,15 +45,25 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
   });
 
   async function load() {
-    const [asgns, vehs] = await Promise.all([apiFetch('/assignments'), apiFetch('/vehicles')]);
+    const [asgns, vehs, notifs] = await Promise.all([
+      apiFetch('/assignments'),
+      apiFetch('/vehicles'),
+      apiFetch('/driver-notifications').catch(() => []),
+    ]);
     setOrders(asgns);
     setVehicles(vehs);
+    setNotifications(notifs || []);
     if (vehs.length > 0) {
       setFuelForm((prev) => ({
         ...prev,
         maXe: vehs.some((v) => v.ma_xe === prev.maXe) ? prev.maXe : vehs[0].ma_xe,
       }));
     }
+  }
+
+  async function markNotificationRead(id) {
+    await apiFetch(`/driver-notifications/${id}/read`, { method: 'POST' });
+    await load();
   }
 
   useEffect(() => {
@@ -189,6 +200,33 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
               Bạn có <strong>{unackCount} lệnh điều xe mới</strong> từ Phòng 7 — vui lòng bấm{' '}
               <strong>Xác nhận nhận lệnh</strong> bên dưới để báo đã nắm lịch trình.
             </span>
+          </div>
+        )}
+
+        {notifications.filter((n) => !n.da_doc).length > 0 && (
+          <div className="space-y-2">
+            {notifications
+              .filter((n) => !n.da_doc)
+              .map((n) => (
+                <div
+                  key={n.id}
+                  className="bg-[#FDF5F4] border border-[#E5B8B1] text-[#7F2418] px-4 py-2.5 rounded-lg text-[13px] flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[12.5px]">
+                      Lệnh thông báo từ {n.nguoi_gui} ({n.bien_kiem_soat}) · {String(n.thoi_gian).slice(11, 16)}
+                    </div>
+                    <div className="text-[#1B2420] mt-0.5">{n.noi_dung}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => markNotificationRead(n.id)}
+                    className="h-8 px-3 rounded-lg bg-white border border-[#DCA79E] hover:bg-[#F9E6E3] text-[#8F2E22] text-[12px] font-medium shrink-0 cursor-pointer"
+                  >
+                    Đã nắm
+                  </button>
+                </div>
+              ))}
           </div>
         )}
 

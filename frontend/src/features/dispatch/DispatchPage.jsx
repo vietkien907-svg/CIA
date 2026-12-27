@@ -15,6 +15,7 @@ import {
 import { apiFetch } from '../../shared/api';
 import { StatusText } from '../../shared/StatusBadge';
 import { printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
+import DailyScheduleBoard from './DailyScheduleBoard';
 
 const VEHICLE_CLASSES = [
   { id: 'ALL', label: 'Tất cả loại xe' },
@@ -184,6 +185,7 @@ export default function DispatchPage({ initialTab }) {
   );
 
   const tabs = [
+    { id: 'schedule', label: 'Lịch xe hằng ngày' },
     { id: 'dispatch', label: `Điều xe, Xuất xe & Phân công (${assignments.length})` },
     { id: 'fleet', label: `Kiểm tra tình trạng xe (${vehicles.length})` },
     { id: 'drivers', label: `Phân công tài xế (${drivers.length})` },
@@ -242,6 +244,11 @@ export default function DispatchPage({ initialTab }) {
             <span className="text-[16px] font-semibold text-[#B84A39]">{fleetCounts.maint}</span>
           </div>
         </div>
+
+        {/* TAB 0: Lịch xe hằng ngày & Cảnh báo trễ chuyến / BD-ĐK / Nhắc tài xế */}
+        {tab === 'schedule' && (
+          <DailyScheduleBoard vehicles={vehicles} assignments={assignments} drivers={drivers} />
+        )}
 
         {/* TAB 1: Điều xe, Xuất xe & Phân công tài xế */}
         {tab === 'dispatch' && (

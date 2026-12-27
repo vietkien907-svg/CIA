@@ -66,6 +66,7 @@ export const NAV_ITEMS = [
     icon: CalendarClock,
     roles: ['PHONG_7'],
     children: [
+      { id: 'schedule', label: 'Lịch xe hằng ngày' },
       { id: 'dispatch', label: 'Điều xe & Lệnh điều xe' },
       { id: 'fleet', label: 'Tình trạng 16 phương tiện' },
       { id: 'drivers', label: 'Phân công tài xế' },
