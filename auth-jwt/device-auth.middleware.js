@@ -1,5 +1,6 @@
 // Middleware xác thực thiết bị GPS (ESP32 / Simulator) bằng X-Device-Key (SHA-256)
 const crypto = require('crypto');
+const { timingSafeEqualHex } = require('./security.middleware');
 
 function hashDeviceKey(rawKey) {
   return crypto.createHash('sha256').update(String(rawKey || '')).digest('hex');
@@ -22,7 +23,7 @@ function createDeviceAuthMiddleware(pool) {
       if (vehicle.cert_status !== 'HIEU_LUC') {
         return res.status(403).json({ error: 'Chứng chỉ thiết bị GPS đã bị thu hồi' });
       }
-      if (!vehicle.device_key_hash || vehicle.device_key_hash !== hashDeviceKey(rawKey)) {
+      if (!vehicle.device_key_hash || !timingSafeEqualHex(vehicle.device_key_hash, hashDeviceKey(rawKey))) {
         return res.status(401).json({ error: 'X-Device-Key không hợp lệ' });
       }
       req.deviceVehicle = vehicle;
