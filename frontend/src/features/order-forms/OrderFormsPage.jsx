@@ -2,11 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FileText, Printer, FileDown, Search, CheckCircle2 } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
 import { StatusText } from '../../shared/StatusBadge';
-import {
-  buildOrderFormHtml,
-  printVehicleOrderForm,
-  downloadVehicleOrderWord,
-} from '../../shared/printOrderForm';
+import OrderFormSheet from '../../shared/OrderFormSheet';
 
 export default function OrderFormsPage({ user }) {
   const [assignments, setAssignments] = useState([]);
@@ -95,11 +91,6 @@ export default function OrderFormsPage({ user }) {
     return filtered.find((d) => d.key === selectedId) || filtered[0];
   }, [filtered, selectedId]);
 
-  const previewHtml = useMemo(() => {
-    if (!activeDoc) return '';
-    return buildOrderFormHtml(activeDoc.request, activeDoc.order);
-  }, [activeDoc]);
-
   return (
     <div className="flex flex-col h-full bg-transparent">
       {/* Header */}
@@ -170,47 +161,16 @@ export default function OrderFormsPage({ user }) {
           </div>
         </div>
 
-        {/* Khung hiển thị Biểu mẫu Lệnh điều xe chuẩn 1:1 để kiểm soát giấy tờ trực tiếp trên điện thoại */}
+        {/* Khung hiển thị Biểu mẫu Lệnh điều xe chuẩn 1:1 rõ nét để kiểm soát giấy tờ trực tiếp trên điện thoại */}
         <div className="flex-1 min-w-0 flex flex-col bg-[#F3F6F4] overflow-hidden">
           {activeDoc ? (
-            <>
-              <div className="px-4 py-2.5 bg-white border-b border-[#E2E7E4] flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 text-[12.5px] text-[#1D4E35] font-semibold min-w-0">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-[#2E6B4E]" />
-                  <span className="truncate">
-                    Kiểm soát giấy tờ: {activeDoc.code} ({activeDoc.bks})
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => printVehicleOrderForm(activeDoc.request, activeDoc.order)}
-                    className="h-9 px-3 rounded-xl border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>In / PDF</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => downloadVehicleOrderWord(activeDoc.request, activeDoc.order)}
-                    className="h-9 px-3 rounded-xl bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <FileDown className="w-3.5 h-3.5" />
-                    <span>Tải Word</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex-1 overflow-auto p-3 sm:p-5">
-                <div className="mx-auto max-w-[820px] bg-white border border-[#D4DCD7] rounded-2xl shadow-sm overflow-hidden">
-                  <iframe
-                    title={`Biểu mẫu ${activeDoc.code}`}
-                    srcDoc={previewHtml}
-                    className="w-full h-[640px] sm:h-[820px] border-0 bg-white"
-                  />
-                </div>
-              </div>
-            </>
+            <div className="flex-1 overflow-y-auto p-3 sm:p-5">
+              <OrderFormSheet
+                request={activeDoc.request}
+                order={activeDoc.order}
+                titleLabel={`Kiểm soát giấy tờ · ${activeDoc.code} (${activeDoc.bks})`}
+              />
+            </div>
           ) : (
             <div className="flex-1 flex items-center justify-center p-6 text-[13.5px] text-[#5E6B64]">
               Chọn một Lệnh điều xe để kiểm tra biểu mẫu giấy tờ chính thức.

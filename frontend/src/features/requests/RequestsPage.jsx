@@ -3,7 +3,8 @@ import { Plus, Check, CornerUpLeft, Printer, FileDown, FileText, Eye, Search, Pe
 import { apiFetch } from '../../shared/api';
 import { StatusText, ApprovalStepper } from '../../shared/StatusBadge';
 import LocationAutocomplete, { GoogleMapPreview } from '../../shared/LocationAutocomplete';
-import { buildOrderFormHtml, printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
+import { printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
+import OrderFormSheet from '../../shared/OrderFormSheet';
 import { MobileAccordionCard } from '../../shared/MobileAccordionCard';
 
 const DEFAULT_ORIGIN = 'Học viện KT&CN An ninh (Bắc Ninh)';
@@ -38,7 +39,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
   const [checkedIds, setCheckedIds] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
   const [showFormPreview, setShowFormPreview] = useState(false);
-  const [showSelectedPreview, setShowSelectedPreview] = useState(false);
+  const [showSelectedPreview, setShowSelectedPreview] = useState(mode === 'approvals');
   const [staffOpen, setStaffOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [yKien, setYKien] = useState('');
@@ -729,37 +730,12 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
 
             {/* Khung xem trước trực tiếp Biểu mẫu Đề nghị / Lệnh điều xe trước khi gửi */}
             {showFormPreview && (
-              <div className="mt-3 border border-[#CFE0D6] rounded-xl overflow-hidden bg-[#F4F8F5]">
-                <div className="px-4 py-2.5 bg-[#EEF5F1] border-b border-[#D4E6DC] flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[12.5px] font-semibold text-[#1D4E35]">
-                    Xem trước Biểu mẫu Đề nghị &amp; Lệnh điều xe (tự động điền theo dữ liệu đang nhập)
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => printVehicleOrderForm(livePreviewRequest, null)}
-                      className="h-8 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                      <span>In / PDF</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => downloadVehicleOrderWord(livePreviewRequest, null)}
-                      className="h-8 px-2.5 rounded-lg bg-[#275D3E] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <FileDown className="w-3.5 h-3.5" />
-                      <span>Tải Word</span>
-                    </button>
-                  </div>
-                </div>
-                <div className="p-3 bg-[#F3F6F4]">
-                  <iframe
-                    title="Xem trước biểu mẫu đề nghị xe"
-                    srcDoc={buildOrderFormHtml(livePreviewRequest, null)}
-                    className="w-full h-[580px] sm:h-[720px] border border-[#D4DCD7] rounded-lg bg-white"
-                  />
-                </div>
+              <div className="mt-3">
+                <OrderFormSheet
+                  request={livePreviewRequest}
+                  order={null}
+                  titleLabel="Xem trước Biểu mẫu Đề nghị & Lệnh điều xe (tự động điền theo dữ liệu đang nhập)"
+                />
               </div>
             )}
           </form>
@@ -1058,13 +1034,11 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
             </div>
 
             {showSelectedPreview && (
-              <div className="border border-[#CFE0D6] rounded-xl overflow-hidden bg-[#F3F6F4] p-3">
-                <iframe
-                  title={`Xem trước biểu mẫu ${selected.so_phieu}`}
-                  srcDoc={buildOrderFormHtml(selected, selected.orders?.[0] || null)}
-                  className="w-full h-[580px] sm:h-[720px] border border-[#D4DCD7] rounded-lg bg-white"
-                />
-              </div>
+              <OrderFormSheet
+                request={selected}
+                order={selected.orders?.[0] || null}
+                titleLabel={`Biểu mẫu Đề nghị & Lệnh điều xe · ${selected.so_phieu} (Định dạng chuẩn để kiểm tra & duyệt)`}
+              />
             )}
 
             <ApprovalStepper status={selected.trang_thai} approvals={selected.approvals} />
