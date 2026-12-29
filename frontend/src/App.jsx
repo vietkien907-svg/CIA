@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, LogOut, X, ChevronDown, ChevronRight, Menu } from 'lucide-react';
+import { KeyRound, LogOut, X, ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react';
 import { apiFetch, getSavedUser, clearSession } from './shared/api';
 import { NAV_ITEMS, getDefaultPageForRole } from './shared/rbacConfig';
 import LoginPage from './features/auth/LoginPage';
@@ -26,7 +26,7 @@ export default function App() {
     return u ? getDefaultPageForRole(u.role) : null;
   });
   const [subTabs, setSubTabs] = useState({});
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileHomeOpen, setMobileHomeOpen] = useState(true);
   const [showPwdModal, setShowPwdModal] = useState(false);
   const [pwdForm, setPwdForm] = useState({ oldPassword: '', newPassword: '', confirm: '' });
   const [pwdMsg, setPwdMsg] = useState('');
@@ -87,6 +87,7 @@ export default function App() {
           setUser(u);
           setPage(defPage);
           setExpandedModule(defPage);
+          setMobileHomeOpen(true);
         }}
       />
     );
@@ -100,7 +101,6 @@ export default function App() {
     if (!hasChildren) {
       setPage(item.id);
       setExpandedModule(null);
-      setMobileMenuOpen(false);
       return;
     }
     if (expandedModule === item.id) {
@@ -118,7 +118,6 @@ export default function App() {
     setPage(modId);
     setExpandedModule(modId);
     setSubTabs((prev) => ({ ...prev, [modId]: subId }));
-    setMobileMenuOpen(false);
   }
 
   const initials = (user.fullName || 'ND')
@@ -155,20 +154,70 @@ export default function App() {
   }
 
   const currentNavItem = allowedNav.find((i) => i.id === safePage);
-  const totalMobileBadge = pendingApprovalCount + driverNewOrderCount;
+  const activeSubIdForCurrent = currentNavItem?.children?.length
+    ? subTabs[currentNavItem.id] || currentNavItem.children[0].id
+    : null;
+
+  const TILE_SUBTITLES = {
+    dashboard: 'Điều hành & cảnh báo',
+    requests: 'Lập & theo dõi phiếu',
+    approvals: pendingApprovalCount > 0 ? `${pendingApprovalCount} phiếu chờ duyệt` : 'Phê duyệt lệnh xe',
+    dispatch: 'Lịch ngày & 16 xe',
+    map: 'Giám sát trực tiếp',
+    driver: driverNewOrderCount > 0 ? `${driverNewOrderCount} lệnh mới` : 'Lệnh xe & đổ xăng',
+    assets: 'Đội xe & bảo dưỡng',
+    accounting: 'Kinh phí & quyết toán',
+    reports: 'Xuất Excel & PDF',
+    settings: 'Tài khoản & bảo mật',
+  };
+
+  // Nếu vai trò chỉ có 1 phân hệ cha có nhiều mục con (vd: Lái xe, Quản trị) -> bung thành các ô vuông lớn trực tiếp trên Trang chủ điện thoại
+  const isSingleModuleExpanded = allowedNav.length === 1 && Array.isArray(allowedNav[0].children) && allowedNav[0].children.length > 0;
+  const mobileTiles = isSingleModuleExpanded
+    ? allowedNav[0].children.map((sub) => ({
+        key: `${allowedNav[0].id}:${sub.id}`,
+        modId: allowedNav[0].id,
+        subId: sub.id,
+        icon: allowedNav[0].icon,
+        label: sub.label,
+        sub:
+          sub.id === 'orders'
+            ? driverNewOrderCount > 0
+              ? `${driverNewOrderCount} lệnh mới`
+              : 'Nhận lệnh & hành trình'
+            : sub.id === 'fuel'
+            ? 'Chụp & gửi Kế toán'
+            : allowedNav[0].label,
+        badge: sub.id === 'orders' ? driverNewOrderCount : 0,
+      }))
+    : allowedNav.map((item) => ({
+        key: item.id,
+        modId: item.id,
+        subId: item.children?.[0]?.id || null,
+        icon: item.icon,
+        label: item.label,
+        sub: TILE_SUBTITLES[item.id] || (item.children?.length ? `${item.children.length} tính năng` : item.group),
+        badge:
+          item.id === 'approvals'
+            ? pendingApprovalCount
+            : item.id === 'driver'
+            ? driverNewOrderCount
+            : 0,
+      }));
+
+  function handleMobileTileClick(tile) {
+    setPage(tile.modId);
+    setExpandedModule(tile.modId);
+    if (tile.subId) {
+      setSubTabs((prev) => ({ ...prev, [tile.modId]: tile.subId }));
+    }
+    setMobileHomeOpen(false);
+  }
 
   const sidebarContent = (
     <>
       <div className="flex flex-col min-h-0 flex-1">
-        <div className="px-5 pt-5 pb-4 flex flex-col items-center text-center border-b border-[#E6ECE8] shrink-0 relative">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Đóng menu"
-            className="lg:hidden absolute right-3 top-3 p-1.5 rounded-lg text-[#5E6B64] hover:bg-[#EDF3EF] cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+        <div className="px-5 pt-5 pb-4 flex flex-col items-center text-center border-b border-[#E6ECE8] shrink-0">
           <img
             src="/logo-hoc-vien.png"
             alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
@@ -275,7 +324,6 @@ export default function App() {
           </div>
           <button
             onClick={() => {
-              setMobileMenuOpen(false);
               setShowPwdModal(true);
               setPwdMsg('');
               setPwdErr('');
@@ -299,56 +347,161 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen flex flex-col lg:flex-row overflow-hidden bg-white">
-      {/* Mobile Top Bar (Kiểu 3: Thanh trên gọn gàng + Nút mở Menu đẩy dọc trên điện thoại < 1024px) */}
-      <header className="lg:hidden h-14 px-3.5 bg-[#F7F9F8] border-b border-[#E2E7E4] flex items-center justify-between gap-2 shrink-0 z-30">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Mở danh mục tính năng"
-            className="relative w-10 h-10 rounded-xl bg-white border border-[#DCE5DF] text-[#1D4E35] flex items-center justify-center shrink-0 active:scale-95 cursor-pointer"
-          >
-            <Menu className="w-5 h-5" strokeWidth={2} />
-            {totalMobileBadge > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2E6B4E] text-white text-[10px] font-bold flex items-center justify-center">
-                {totalMobileBadge}
-              </span>
-            )}
-          </button>
-          <img
-            src="/logo-hoc-vien.png"
-            alt="Logo T07"
-            className="w-8 h-8 rounded-full object-contain shrink-0"
-          />
-          <div className="min-w-0 leading-tight">
-            <div className="text-[10.5px] font-medium text-[#5E6B64] truncate">
-              Quản lý phương tiện Công vụ
+      {/* MOBILE KIỂU 2: Màn hình thứ nhất — Trang chủ T07 + Lưới ô vuông kiểu VNeID to rõ, khoa học (< 1024px) */}
+      {mobileHomeOpen && (
+        <div className="lg:hidden flex flex-col h-full w-full bg-[#F6F9F7] overflow-hidden">
+          {/* Header Banner T07 khoa học, to rõ */}
+          <div className="px-5 pt-5 pb-5 bg-[#265840] text-white shrink-0 shadow-sm">
+            <div className="flex items-center gap-3.5">
+              <div className="w-14 h-14 rounded-full bg-white p-1 shrink-0 shadow-xs flex items-center justify-center">
+                <img
+                  src="/logo-hoc-vien.png"
+                  alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
+                  className="w-full h-full object-contain rounded-full"
+                />
+              </div>
+              <div className="min-w-0 leading-snug">
+                <div className="text-[12px] font-medium text-white/85">
+                  Học viện Kỹ thuật và Công nghệ An ninh
+                </div>
+                <div className="text-[16.5px] font-bold tracking-tight text-white mt-0.5">
+                  Phần mềm Quản lý phương tiện Công vụ
+                </div>
+              </div>
             </div>
-            <div className="text-[15px] font-bold text-[#1B2420] truncate">
-              {currentNavItem?.label || 'Hệ thống T07'}
+
+            {/* Thẻ thông tin cán bộ + tác vụ tài khoản nhanh */}
+            <div className="mt-4 bg-white/12 border border-white/18 rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-white text-[#1F4E34] text-[13.5px] font-bold flex items-center justify-center shrink-0">
+                  {initials}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[14.5px] font-bold text-white truncate">{user.fullName}</div>
+                  <div className="text-[12px] text-[#D8F3E3] truncate">{user.roleName}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPwdModal(true);
+                    setPwdMsg('');
+                    setPwdErr('');
+                  }}
+                  title="Đổi mật khẩu"
+                  className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                >
+                  <KeyRound className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={logout}
+                  title="Đăng xuất"
+                  className="w-9 h-9 rounded-xl bg-white/15 hover:bg-[#B84A39] text-white flex items-center justify-center cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Lưới ô vuông kiểu VNeID 2 cột — ô lớn, thoáng, rõ chữ & số liệu */}
+          <div className="flex-1 overflow-y-auto px-4 py-5 space-y-3.5">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[12.5px] font-bold uppercase tracking-wider text-[#4F6158]">
+                Danh mục tác vụ
+              </span>
+              <span className="text-[12px] font-medium text-[#265840] bg-[#E6F0EA] px-2.5 py-0.5 rounded-full">
+                {mobileTiles.length} chức năng
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3.5">
+              {mobileTiles.map((tile) => {
+                const Icon = tile.icon;
+                return (
+                  <button
+                    key={tile.key}
+                    type="button"
+                    onClick={() => handleMobileTileClick(tile)}
+                    className="relative bg-white border border-[#DCE5DF] hover:border-[#2E6B4E] active:scale-[0.98] rounded-2xl p-4.5 text-left flex flex-col justify-between min-h-[132px] shadow-2xs transition-all cursor-pointer"
+                  >
+                    {tile.badge > 0 && (
+                      <span className="absolute top-3.5 right-3.5 min-w-[24px] h-6 px-1.5 rounded-full bg-[#2E6B4E] text-white text-[12px] font-bold flex items-center justify-center">
+                        {tile.badge}
+                      </span>
+                    )}
+                    <div className="w-12 h-12 rounded-2xl bg-[#EEF5F1] text-[#265840] flex items-center justify-center">
+                      <Icon className="w-6 h-6" strokeWidth={1.85} />
+                    </div>
+                    <div className="mt-3">
+                      <div className="text-[15.5px] font-bold text-[#1B2420] leading-snug">
+                        {tile.label}
+                      </div>
+                      <div className="text-[12px] text-[#5E6B64] mt-1 leading-tight">
+                        {tile.sub}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(true)}
-          className="w-9 h-9 rounded-full bg-[#E3EDE7] text-[#1F4E34] text-[12.5px] font-bold flex items-center justify-center shrink-0 cursor-pointer"
-          title={user.fullName}
-        >
-          {initials}
-        </button>
-      </header>
+      )}
 
-      {/* Mobile Slide-in Drawer (Menu đẩy dọc y hệt bản máy tính) */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-[#1B2420]/35 backdrop-blur-[1px]"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <aside className="relative z-10 w-[286px] max-w-[84vw] bg-[#F7F9F8] border-r border-[#E2E7E4] flex flex-col justify-between h-full shadow-xl">
-            {sidebarContent}
-          </aside>
+      {/* MOBILE KIỂU 2: Thanh tiêu đề + Nút ← Quay lại khi đã mở vào 1 tính năng (< 1024px) */}
+      {!mobileHomeOpen && (
+        <div className="lg:hidden bg-white border-b border-[#E2E7E4] shrink-0 z-30">
+          <header className="h-14 px-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileHomeOpen(true)}
+                aria-label="Quay lại Trang chủ"
+                className="w-10 h-10 rounded-xl bg-[#F4F8F5] border border-[#DCE5DF] text-[#1D4E35] flex items-center justify-center shrink-0 active:scale-95 cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" strokeWidth={2.2} />
+              </button>
+              <div className="min-w-0 leading-tight">
+                <div className="text-[15.5px] font-bold text-[#1B2420] truncate">
+                  {currentNavItem?.label || 'Hệ thống T07'}
+                </div>
+                <div className="text-[11.5px] text-[#5E6B64] truncate">
+                  Bấm ← để về Trang chủ ô vuông
+                </div>
+              </div>
+            </div>
+            <img
+              src="/logo-hoc-vien.png"
+              alt="Logo T07"
+              className="w-8 h-8 rounded-full object-contain shrink-0"
+            />
+          </header>
+
+          {/* Thanh chọn nhanh mục con nếu phân hệ có nhiều tab (vd: Điều phối xe, Kế toán) */}
+          {currentNavItem?.children?.length > 0 && !isSingleModuleExpanded && (
+            <div className="px-3 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {currentNavItem.children.map((sub) => {
+                const subActive = activeSubIdForCurrent === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => handleSubClick(currentNavItem.id, sub.id)}
+                    className={`px-3 py-1.5 rounded-lg text-[12.5px] whitespace-nowrap cursor-pointer transition-colors ${
+                      subActive
+                        ? 'bg-[#2E6B4E] text-white font-semibold'
+                        : 'bg-[#F4F8F5] text-[#4B5751] border border-[#E2E7E4]'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -359,7 +512,7 @@ export default function App() {
 
       {/* Main Content Area với nền ảnh Học viện KT&CN An ninh phủ lớp trắng mờ nhẹ để giữ độ đọc sắc nét */}
       <main
-        className="flex-1 min-w-0 h-full overflow-hidden relative bg-cover bg-center"
+        className={`${mobileHomeOpen ? 'hidden lg:block' : 'block'} flex-1 min-w-0 h-full overflow-hidden relative bg-cover bg-center`}
         style={{ backgroundImage: "url('/bg-hoc-vien.jpg')" }}
       >
         <div className="absolute inset-0 bg-white/86 backdrop-blur-[1.5px] pointer-events-none" />
