@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, AlertTriangle, Download, Calculator, RefreshCw, Fuel, Eye, X } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
 import { exportAdministrativeXlsx } from '../../shared/reportExport';
+import { StickyTableHint } from '../../shared/MobileAccordionCard';
 
 const FUEL_PRICE_STORAGE_KEY = 'fleet_fuel_prices_v1';
 const LATEST_PETROLIMEX_V1 = {
@@ -470,11 +471,12 @@ export default function AccountingPage({ initialTab }) {
               </div>
             </div>
 
-            <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
-              <table className="w-full text-left border-collapse text-[13px]">
+            <StickyTableHint colName="Biển số" />
+            <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+              <table className="w-full min-w-[780px] text-left border-collapse text-[13px]">
                 <thead>
                   <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
-                    <th className="py-2.5 px-4">Biển số · ODO hiện tại</th>
+                    <th className="sticky left-0 z-10 bg-[#EBF1ED] py-2.5 px-4 border-r border-[#DCE5DF]">Biển số · ODO hiện tại</th>
                     <th className="py-2.5 px-4 text-right">Km đã đi (GPS)</th>
                     <th className="py-2.5 px-4 text-right">Km ước tính</th>
                     <th className="py-2.5 px-4 text-right">Xăng/Dầu ước tính</th>
@@ -486,7 +488,7 @@ export default function AccountingPage({ initialTab }) {
                 <tbody className="divide-y divide-[#EDF1EE] bg-white">
                   {budgetRows.map((r) => (
                     <tr key={r.ma_xe} className="hover:bg-[#F9FBFA]">
-                      <td className="py-2.5 px-4">
+                      <td className="sticky left-0 z-10 bg-white py-2.5 px-4 border-r border-[#EDF1EE]">
                         <div className="font-semibold text-[#1F4E34]">{r.bien_kiem_soat} · {r.loai_xe}</div>
                         <div className="text-[11.5px] text-[#5E6B64]">
                           ODO: <strong>{Number(r.so_km_hien_tai || 0).toLocaleString('vi-VN')} km</strong> · Định mức {r.dinh_muc}L/100km
@@ -551,11 +553,13 @@ export default function AccountingPage({ initialTab }) {
 
         {/* TAB 2: Quyết toán nhiên liệu */}
         {tab === 'fuel' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
-            <table className="w-full text-left border-collapse text-[13px]">
+          <>
+          <StickyTableHint colName="Ngày đổ" />
+          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+            <table className="w-full min-w-[720px] text-left border-collapse text-[13px]">
               <thead>
                 <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
-                  <th className="py-2.5 px-4">Ngày đổ</th>
+                  <th className="sticky left-0 z-10 bg-[#EBF1ED] py-2.5 px-4 border-r border-[#DCE5DF]">Ngày đổ</th>
                   <th className="py-2.5 px-4">Biển số</th>
                   <th className="py-2.5 px-4 text-right">Thực đổ / Định mức</th>
                   <th className="py-2.5 px-4 text-right">Chênh lệch</th>
@@ -637,12 +641,13 @@ export default function AccountingPage({ initialTab }) {
               )}
             </table>
           </div>
+          </>
         )}
 
         {/* TAB 3: Quyết toán bảo dưỡng */}
         {tab === 'maint' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
-            <table className="w-full text-left border-collapse text-[13px]">
+          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+            <table className="w-full min-w-[640px] text-left border-collapse text-[13px]">
               <thead>
                 <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
                   <th className="py-2.5 px-4">Biển số</th>

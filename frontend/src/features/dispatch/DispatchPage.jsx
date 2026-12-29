@@ -15,6 +15,7 @@ import {
 import { apiFetch } from '../../shared/api';
 import { StatusText } from '../../shared/StatusBadge';
 import { printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
+import { MobileAccordionCard } from '../../shared/MobileAccordionCard';
 import DailyScheduleBoard from './DailyScheduleBoard';
 
 const VEHICLE_CLASSES = [
@@ -414,7 +415,80 @@ export default function DispatchPage({ initialTab }) {
                 <CalendarClock className="w-4 h-4 text-[#1F4E34]" />
                 <span>Bảng điều độ & Xuất / Nhập bãi Lệnh điều xe</span>
               </div>
-              <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+              <div className="md:hidden space-y-2.5">
+                {assignments.map((a, idx) => (
+                  <MobileAccordionCard
+                    key={a.ma_lenh}
+                    defaultOpen={idx === 0}
+                    title={`${a.so_lenh} · ${a.bien_kiem_soat}`}
+                    badge={<StatusText status={a.trang_thai} />}
+                    subtitle={`${a.loai_xe} · TX: ${a.ten_lai_xe}`}
+                    fields={[
+                      { label: 'Xe phân công', value: `${a.bien_kiem_soat} (${a.loai_xe})`, highlight: true },
+                      { label: 'Tài xế', value: a.ten_lai_xe },
+                      { label: 'Khung giờ khóa', value: `${a.khung_gio_bat_dau} → ${a.khung_gio_ket_thuc}`, span2: true },
+                      { label: 'Quãng đường GPS', value: `${a.tong_km_gps} km`, highlight: true },
+                      { label: 'Trạng thái', value: <StatusText status={a.trang_thai} /> },
+                    ]}
+                    actions={
+                      <>
+                        {a.trang_thai === 'DA_BAN_HANH' && (
+                          <button
+                            onClick={() => handleGateAction(a, 'START')}
+                            className="h-9 px-3 rounded-xl bg-[#275D3E] text-white text-[12.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <GateOut className="w-3.5 h-3.5" />
+                            <span>Xuất xe</span>
+                          </button>
+                        )}
+                        {a.trang_thai === 'DANG_THUC_HIEN' && (
+                          <button
+                            onClick={() => handleGateAction(a, 'FINISH')}
+                            className="h-9 px-3 rounded-xl bg-[#B84A39] text-white text-[12.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <GateIn className="w-3.5 h-3.5" />
+                            <span>Nhập bãi</span>
+                          </button>
+                        )}
+                        {['CHO_LD_PHONG_7', 'DA_BAN_HANH'].includes(a.trang_thai) && (
+                          <button
+                            onClick={() => {
+                              setReassignOrder(a);
+                              setReassignVehicleId(String(a.ma_xe));
+                              setReassignDriverId(String(a.ma_lai_xe));
+                            }}
+                            className="h-9 px-3 rounded-xl border border-[#D5DDD9] bg-white text-[12.5px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <UserCheck className="w-3.5 h-3.5" />
+                            <span>Đổi xe/TX</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => {
+                            const req = requests.find((r) => r.ma_phieu === a.ma_phieu) || a;
+                            printVehicleOrderForm(req, a);
+                          }}
+                          className="h-9 px-3 rounded-xl border border-[#D5DDD9] bg-white text-[12.5px] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>In mẫu</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            const req = requests.find((r) => r.ma_phieu === a.ma_phieu) || a;
+                            downloadVehicleOrderWord(req, a);
+                          }}
+                          className="h-9 px-3 rounded-xl border border-[#275D3E] text-[#1F4E34] bg-white text-[12.5px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <FileDown className="w-3.5 h-3.5" />
+                          <span>Word</span>
+                        </button>
+                      </>
+                    }
+                  />
+                ))}
+              </div>
+              <div className="hidden md:block border border-[#E2E7E4] rounded-lg overflow-hidden">
                 <table className="w-full text-left border-collapse text-[13px]">
                   <thead>
                     <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
@@ -537,7 +611,60 @@ export default function DispatchPage({ initialTab }) {
               </div>
             </div>
 
-            <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+            <div className="md:hidden space-y-2.5">
+              {filteredVehicles.map((v, idx) => (
+                <MobileAccordionCard
+                  key={v.ma_xe}
+                  defaultOpen={idx === 0}
+                  title={v.bien_kiem_soat}
+                  badge={
+                    v.liveState === 'DANG_BAN_LICH' ? (
+                      <span className="text-[12px] text-[#9A6B16] font-semibold">Khóa lịch</span>
+                    ) : (
+                      <StatusText status={v.liveState} note={v.che_do_ky_thuat} />
+                    )
+                  }
+                  subtitle={`${v.loai_xe} · ${v.so_cho} chỗ`}
+                  fields={[
+                    { label: 'Chủng loại', value: `${v.loai_xe} · ${v.so_cho} chỗ` },
+                    { label: 'ODO hiện tại', value: `${Number(v.so_km_hien_tai || 0).toLocaleString('vi-VN')} km`, highlight: true },
+                    { label: 'Hạn đăng kiểm', value: v.han_dang_kiem || '—' },
+                    {
+                      label: 'Trạng thái',
+                      value: v.liveState === 'DANG_BAN_LICH' ? 'Đang khóa lịch / Chờ xuất' : <StatusText status={v.liveState} note={v.che_do_ky_thuat} />,
+                    },
+                    {
+                      label: 'Lịch / Chuyến đang gắn',
+                      value: v.activeOrder
+                        ? `${v.activeOrder.so_lenh} · ${v.activeOrder.ten_lai_xe} (${v.activeOrder.khung_gio_bat_dau} → ${v.activeOrder.khung_gio_ket_thuc})`
+                        : 'Trống lịch',
+                      span2: true,
+                    },
+                  ]}
+                  actions={
+                    v.liveState !== 'DANG_CHAY' &&
+                    (v.trang_thai === 'BAO_DUONG' ? (
+                      <button
+                        onClick={() => handleToggleVehicleStatus(v, 'SAN_SANG')}
+                        className="h-9 px-3 rounded-xl border border-[#B7D3C2] bg-[#E3EDE7] text-[#1F4E34] text-[12.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Đưa vào sẵn sàng</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => handleToggleVehicleStatus(v, 'BAO_DUONG')}
+                        className="h-9 px-3 rounded-xl border border-[#D5DDD9] bg-white text-[#9A6B16] text-[12.5px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Wrench className="w-3.5 h-3.5" />
+                        <span>Chuyển bảo dưỡng</span>
+                      </button>
+                    ))
+                  }
+                />
+              ))}
+            </div>
+            <div className="hidden md:block border border-[#E2E7E4] rounded-lg overflow-hidden">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
                   <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
@@ -608,7 +735,43 @@ export default function DispatchPage({ initialTab }) {
 
         {/* TAB 3: Tình trạng & Phân công tài xế */}
         {tab === 'drivers' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+          <>
+            <div className="md:hidden space-y-2.5">
+              {drivers.map((d, idx) => {
+                const busyOrder = assignments.find(
+                  (a) => a.ma_lai_xe === d.ma_lai_xe && ['CHO_LD_PHONG_7', 'DA_BAN_HANH', 'DANG_THUC_HIEN'].includes(a.trang_thai)
+                );
+                return (
+                  <MobileAccordionCard
+                    key={d.ma_lai_xe}
+                    defaultOpen={idx === 0}
+                    title={d.ho_ten}
+                    badge={
+                      busyOrder?.trang_thai === 'DANG_THUC_HIEN' ? (
+                        <span className="text-[12px] text-[#1F4E34] font-bold">Đang chạy</span>
+                      ) : busyOrder ? (
+                        <span className="text-[12px] text-[#9A6B16] font-semibold">Đã có lịch</span>
+                      ) : (
+                        <span className="text-[12px] text-[#2B7A4B] font-semibold">Sẵn sàng</span>
+                      )
+                    }
+                    subtitle={`SĐT: ${d.so_dien_thoai} · Hạng ${d.hang_gplx}`}
+                    fields={[
+                      { label: 'Số điện thoại', value: d.so_dien_thoai, highlight: true },
+                      { label: 'GPLX & Hạn', value: `Hạng ${d.hang_gplx} · ${d.han_gplx}` },
+                      {
+                        label: 'Chuyến đang phân công',
+                        value: busyOrder
+                          ? `${busyOrder.bien_kiem_soat} (${busyOrder.so_lenh}) · ${busyOrder.khung_gio_bat_dau} → ${busyOrder.khung_gio_ket_thuc}`
+                          : 'Chưa có chuyến',
+                        span2: true,
+                      },
+                    ]}
+                  />
+                );
+              })}
+            </div>
+            <div className="hidden md:block border border-[#E2E7E4] rounded-lg overflow-hidden">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
                 <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
@@ -654,6 +817,7 @@ export default function DispatchPage({ initialTab }) {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

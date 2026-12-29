@@ -4,6 +4,7 @@ import { apiFetch } from '../../shared/api';
 import { StatusText, ApprovalStepper } from '../../shared/StatusBadge';
 import LocationAutocomplete, { GoogleMapPreview } from '../../shared/LocationAutocomplete';
 import { printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
+import { MobileAccordionCard } from '../../shared/MobileAccordionCard';
 
 const EMPTY_FORM = {
   maDonVi: '',
@@ -708,7 +709,66 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
             )}
           </div>
 
-          <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+          <div className="md:hidden space-y-2.5">
+            {filtered.length === 0 ? (
+              <div className="bg-white border border-[#DCE5DF] rounded-2xl p-6 text-center text-[13px] text-[#76827B]">
+                {mode === 'approvals'
+                  ? 'Hiện không có văn bản nào đang chờ ký duyệt.'
+                  : 'Không có phiếu nào trong danh sách này.'}
+              </div>
+            ) : (
+              filtered.map((r, idx) => (
+                <MobileAccordionCard
+                  key={r.ma_phieu}
+                  defaultOpen={idx === 0}
+                  title={r.so_phieu}
+                  badge={<StatusText status={r.trang_thai} />}
+                  subtitle={r.noi_dung_cong_tac}
+                  fields={[
+                    { label: 'Đơn vị đề nghị', value: r.ten_don_vi },
+                    { label: 'Người trình', value: r.nguoi_de_nghi },
+                    { label: 'Yêu cầu phương tiện', value: `${r.so_xe} xe · ${r.so_cho} chỗ`, highlight: true },
+                    { label: 'Thời gian đi dự kiến', value: r.tg_di_du_kien },
+                    { label: 'Nội dung công tác', value: r.noi_dung_cong_tac, span2: true },
+                  ]}
+                  actions={
+                    <>
+                      <button
+                        onClick={() => setSelected(r)}
+                        className="h-9 px-3 rounded-xl border border-[#D5DDD9] bg-white text-[#1B2420] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Xem chi tiết</span>
+                      </button>
+                      {mode === 'approvals' && (
+                        <>
+                          <button
+                            disabled={busy}
+                            onClick={() => {
+                              setRejectTarget(r);
+                              setRejectReason('');
+                            }}
+                            className="h-9 px-3 rounded-xl border border-[#E5B8B1] bg-[#FDF5F4] text-[#B84A39] text-[12.5px] font-medium cursor-pointer"
+                          >
+                            Trả lại
+                          </button>
+                          <button
+                            disabled={busy}
+                            onClick={() => handleApprove(r.ma_phieu, 'DONG_Y', '')}
+                            className="h-9 px-3.5 rounded-xl bg-[#275D3E] text-white text-[12.5px] font-semibold cursor-pointer"
+                          >
+                            Ký duyệt
+                          </button>
+                        </>
+                      )}
+                    </>
+                  }
+                />
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block border border-[#E2E7E4] rounded-lg overflow-hidden">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
                 <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">

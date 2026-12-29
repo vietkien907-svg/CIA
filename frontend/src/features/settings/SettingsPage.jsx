@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, ShieldCheck, Check, Lock, Unlock, Cpu, Search } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
+import { MobileAccordionCard } from '../../shared/MobileAccordionCard';
 
 const RULES_STORAGE_KEY = 'fleet_regulations_v2';
 
@@ -293,7 +294,38 @@ export default function SettingsPage({ initialTab }) {
               </form>
             )}
 
-            <div className="border border-[#DFE6E2] rounded-xl overflow-hidden bg-white">
+            <div className="md:hidden space-y-2.5">
+              {filteredUsers.map((u, idx) => (
+                <MobileAccordionCard
+                  key={u.ma_nguoi_dung}
+                  defaultOpen={idx === 0}
+                  title={u.ho_ten}
+                  badge={
+                    <span className={`text-[12px] font-semibold ${u.trang_thai === 'HOAT_DONG' ? 'text-[#2E6B4E]' : 'text-[#B84A39]'}`}>
+                      {u.trang_thai === 'HOAT_DONG' ? 'Hoạt động' : 'Đã khóa'}
+                    </span>
+                  }
+                  subtitle={`${u.ten_dang_nhap} · ${u.ten_vai_tro}`}
+                  fields={[
+                    { label: 'Tên đăng nhập', value: u.ten_dang_nhap, highlight: true },
+                    { label: 'Chức vụ', value: u.chuc_vu || '—' },
+                    { label: 'Vai trò phân quyền', value: u.ten_vai_tro },
+                    { label: 'Đơn vị công tác', value: u.ten_don_vi },
+                  ]}
+                  actions={
+                    <button
+                      onClick={() => toggleUserStatus(u)}
+                      className="h-9 px-3 rounded-xl border border-[#D4DCD7] bg-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {u.trang_thai === 'HOAT_DONG' ? <Lock className="w-3.5 h-3.5 text-[#B84A39]" /> : <Unlock className="w-3.5 h-3.5 text-[#2E6B4E]" />}
+                      <span>{u.trang_thai === 'HOAT_DONG' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}</span>
+                    </button>
+                  }
+                />
+              ))}
+            </div>
+
+            <div className="hidden md:block border border-[#DFE6E2] rounded-xl overflow-hidden bg-white">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
                   <tr className="bg-[#F2F6F4] text-[#2C3E35] font-semibold border-b border-[#DFE6E2]">
