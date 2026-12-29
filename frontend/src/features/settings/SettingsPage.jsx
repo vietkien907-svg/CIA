@@ -407,7 +407,7 @@ export default function SettingsPage({ initialTab }) {
               </form>
             )}
 
-            <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+            <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
                   <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
@@ -434,7 +434,7 @@ export default function SettingsPage({ initialTab }) {
 
         {/* TAB 3: Chứng chỉ bảo mật thiết bị IoT (A7 - UC10) */}
         {tab === 'iot' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
                 <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
@@ -508,7 +508,7 @@ export default function SettingsPage({ initialTab }) {
               </div>
             )}
 
-            <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+            <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
               <table className="w-full text-left border-collapse text-[12.5px]">
                 <thead>
                   <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
@@ -583,7 +583,7 @@ export default function SettingsPage({ initialTab }) {
 
             <div className="space-y-2.5">
               <div className="text-[14px] font-semibold text-[#1B2420]">Bảng định mức tiêu hao nhiên liệu chuẩn</div>
-              <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+              <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
                 <table className="w-full text-left border-collapse text-[13px]">
                   <thead>
                     <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">

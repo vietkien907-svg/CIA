@@ -332,8 +332,8 @@ export default function ReportsAdminPage() {
         )}
 
         {tab === 'summary' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
-            <table className="w-full text-left border-collapse text-[13px]">
+          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+            <table className="w-full min-w-[640px] text-left border-collapse text-[13px]">
               <thead>
                 <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
                   <th className="py-2.5 px-4">Biển kiểm soát</th>
