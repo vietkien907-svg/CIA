@@ -12,6 +12,7 @@ import AssetsPage from './features/assets/AssetsPage';
 import ReportsAdminPage from './features/reports-admin/ReportsAdminPage';
 import SettingsPage from './features/settings/SettingsPage';
 import AccountingPage from './features/accounting/AccountingPage';
+import OrderFormsPage from './features/order-forms/OrderFormsPage';
 
 export default function App() {
   const [user, setUser] = useState(() => getSavedUser());
@@ -168,28 +169,46 @@ export default function App() {
     assets: 'Đội xe & bảo dưỡng',
     accounting: 'Kinh phí & quyết toán',
     reports: 'Xuất Excel & PDF',
+    'order-forms': 'Xem & kiểm soát giấy tờ',
     settings: 'Tài khoản & bảo mật',
   };
 
-  // Nếu vai trò chỉ có 1 phân hệ cha có nhiều mục con (vd: Lái xe, Quản trị) -> bung thành các ô vuông lớn trực tiếp trên Trang chủ điện thoại
-  const isSingleModuleExpanded = allowedNav.length === 1 && Array.isArray(allowedNav[0].children) && allowedNav[0].children.length > 0;
-  const mobileTiles = isSingleModuleExpanded
-    ? allowedNav[0].children.map((sub) => ({
-        key: `${allowedNav[0].id}:${sub.id}`,
-        modId: allowedNav[0].id,
-        subId: sub.id,
-        icon: allowedNav[0].icon,
-        label: sub.label,
-        sub:
-          sub.id === 'orders'
-            ? driverNewOrderCount > 0
-              ? `${driverNewOrderCount} lệnh mới`
-              : 'Nhận lệnh & hành trình'
-            : sub.id === 'fuel'
-            ? 'Chụp & gửi Kế toán'
-            : allowedNav[0].label,
-        badge: sub.id === 'orders' ? driverNewOrderCount : 0,
-      }))
+  // Với Lái xe & Quản trị viên: bung các mục con chính thành ô vuông lớn + luôn kèm ô Biểu mẫu Lệnh điều xe
+  const primaryExpandItem =
+    ['LAI_XE', 'QUAN_TRI'].includes(user.role)
+      ? allowedNav.find((i) => Array.isArray(i.children) && i.children.length > 0)
+      : null;
+  const isSingleModuleExpanded = Boolean(primaryExpandItem);
+  const mobileTiles = primaryExpandItem
+    ? [
+        ...primaryExpandItem.children.map((sub) => ({
+          key: `${primaryExpandItem.id}:${sub.id}`,
+          modId: primaryExpandItem.id,
+          subId: sub.id,
+          icon: primaryExpandItem.icon,
+          label: sub.label,
+          sub:
+            sub.id === 'orders'
+              ? driverNewOrderCount > 0
+                ? `${driverNewOrderCount} lệnh mới`
+                : 'Nhận lệnh & hành trình'
+              : sub.id === 'fuel'
+              ? 'Chụp & gửi Kế toán'
+              : primaryExpandItem.label,
+          badge: sub.id === 'orders' ? driverNewOrderCount : 0,
+        })),
+        ...allowedNav
+          .filter((i) => i.id !== primaryExpandItem.id)
+          .map((item) => ({
+            key: item.id,
+            modId: item.id,
+            subId: item.children?.[0]?.id || null,
+            icon: item.icon,
+            label: item.label,
+            sub: TILE_SUBTITLES[item.id] || item.group,
+            badge: 0,
+          })),
+      ]
     : allowedNav.map((item) => ({
         key: item.id,
         modId: item.id,
@@ -535,6 +554,7 @@ export default function App() {
           {safePage === 'assets' && <AssetsPage initialTab={subTabs.assets} />}
           {safePage === 'accounting' && <AccountingPage initialTab={subTabs.accounting} />}
           {safePage === 'reports' && <ReportsAdminPage user={user} />}
+          {safePage === 'order-forms' && <OrderFormsPage user={user} />}
           {safePage === 'settings' && <SettingsPage user={user} initialTab={subTabs.settings} />}
         </div>
       </main>

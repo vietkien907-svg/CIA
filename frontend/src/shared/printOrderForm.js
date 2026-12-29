@@ -24,7 +24,7 @@ function pad2(n) {
   return String(num).padStart(2, '0');
 }
 
-function buildOrderFormHtml(request = {}, order = null) {
+export function buildOrderFormHtml(request = {}, order = null) {
   const { day, month, year } = todayDateParts();
   const o = order || request.orders?.[0] || {};
   const approvals = request.approvals || [];

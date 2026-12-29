@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Play, Square, Wrench, Fuel, CheckCircle2, Camera, ChevronDown, ChevronUp, Phone, Bell } from 'lucide-react';
+import { Play, Square, Wrench, Fuel, CheckCircle2, Camera, ChevronDown, ChevronUp, Phone, Bell, Printer, FileDown } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
 import { StatusText } from '../../shared/StatusBadge';
+import { printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
 
 const TECH_MODES = [
   { id: 'RUA_XE', label: 'Rửa xe' },
@@ -294,6 +295,26 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                           )}
                         </div>
                       )}
+
+                      {/* Nút xem/tải nhanh Biểu mẫu Lệnh điều xe để kiểm soát giấy tờ trực tiếp trên điện thoại */}
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => printVehicleOrderForm(o, o)}
+                          className="h-9 px-3 rounded-xl border border-[#CFE0D6] bg-[#F6FAF7] hover:bg-[#E8F2EC] text-[#1D4E35] text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>Biểu mẫu Lệnh</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => downloadVehicleOrderWord(o, o)}
+                          className="h-9 px-3 rounded-xl border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <FileDown className="w-3.5 h-3.5" />
+                          <span>Tải Word</span>
+                        </button>
+                      </div>
 
                       {o.trang_thai === 'HOAN_THANH' && (o.km_hn || o.km_v1 || o.km_v2 || o.km_v3) ? (
                         <div className="text-[12px] text-[#265840] bg-[#F4F8F5] border border-[#DCE6E0] rounded-lg px-3 py-1.5">
