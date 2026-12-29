@@ -6,19 +6,29 @@ import LocationAutocomplete, { GoogleMapPreview } from '../../shared/LocationAut
 import { printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
 import { MobileAccordionCard } from '../../shared/MobileAccordionCard';
 
+const DEFAULT_ORIGIN = 'Học viện KT&CN An ninh (Bắc Ninh)';
+
+function extractDestinationFromRoute(routeStr) {
+  const s = String(routeStr || '').trim();
+  if (!s) return '';
+  const parts = s.split(/\s*(?:->|→)\s*/);
+  return parts.length > 1 ? parts[parts.length - 1].trim() : s;
+}
+
 const EMPTY_FORM = {
   maDonVi: '',
   tenNguoiDeNghi: '',
   lanhDaoTiepNhan: '',
   soDienThoai: '0912.111.001',
   noiDungCongTac: '',
+  diaDiemCongTac: '',
   soXe: 1,
   soCho: 7,
   soNguoi: 4,
   tgDiDuKien: '2026-12-27T08:00',
   tgVeDuKien: '2026-12-27T11:30',
-  loTrinhDi: 'Học viện (Bắc Ninh) -> Hà Nội',
-  loTrinhVe: 'Hà Nội -> Học viện (Bắc Ninh)',
+  loTrinhDi: '',
+  loTrinhVe: '',
 };
 
 export default function RequestsPage({ user, mode = 'requests', onApprovalsChanged }) {
@@ -144,6 +154,17 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
     setCheckedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
+  function handleDestinationChange(val) {
+    const dest = String(val || '');
+    const trimmed = dest.trim();
+    setForm((prev) => ({
+      ...prev,
+      diaDiemCongTac: dest,
+      loTrinhDi: trimmed ? `${DEFAULT_ORIGIN} → ${trimmed}` : '',
+      loTrinhVe: trimmed ? `${trimmed} → ${DEFAULT_ORIGIN}` : '',
+    }));
+  }
+
   function openEditForm(item) {
     setEditingId(item.ma_phieu);
     setForm({
@@ -152,6 +173,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
       lanhDaoTiepNhan: item.lanh_dao_tiep_nhan || '',
       soDienThoai: item.so_dien_thoai_lien_he || '',
       noiDungCongTac: item.noi_dung_cong_tac || '',
+      diaDiemCongTac: extractDestinationFromRoute(item.lo_trinh_di),
       soXe: item.so_xe || 1,
       soCho: item.so_cho || 7,
       soNguoi: item.so_nguoi || 4,
@@ -603,26 +625,39 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] text-[13px]"
                 />
               </div>
-              <div>
-                <label className="block text-[12px] text-[#5E6B64] mb-1">Địa chỉ nơi đến / Lộ trình đưa đi *</label>
+              <div className="md:col-span-2">
+                <label className="block text-[12px] font-medium text-[#1F4E34] mb-1">
+                  Địa điểm nơi công tác (Nơi đến) * — tự động cập nhật Lộ trình đi &amp; Lộ trình về
+                </label>
                 <LocationAutocomplete
                   required
-                  value={form.loTrinhDi}
-                  onChange={(val) => setForm({ ...form, loTrinhDi: val })}
-                  placeholder="Gõ tên cơ quan, địa chỉ để gợi ý từ bản đồ..."
+                  value={form.diaDiemCongTac}
+                  onChange={handleDestinationChange}
+                  placeholder="Nhập cơ quan, địa chỉ công tác (vd: 47 Phạm Văn Đồng, Hà Nội)..."
                 />
               </div>
               <div>
-                <label className="block text-[12px] text-[#5E6B64] mb-1">Địa chỉ đón về / Lộ trình đưa về *</label>
-                <LocationAutocomplete
+                <label className="block text-[12px] text-[#5E6B64] mb-1">Lộ trình đưa đi (tự cập nhật) *</label>
+                <input
+                  required
+                  value={form.loTrinhDi}
+                  onChange={(e) => setForm({ ...form, loTrinhDi: e.target.value })}
+                  placeholder="Học viện KT&CN An ninh (Bắc Ninh) → Nơi công tác"
+                  className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] bg-[#F8FAF9] text-[#1B2420] text-[13px] focus:outline-none focus:bg-white focus:border-[#275D3E]"
+                />
+              </div>
+              <div>
+                <label className="block text-[12px] text-[#5E6B64] mb-1">Lộ trình đưa về (tự cập nhật) *</label>
+                <input
                   required
                   value={form.loTrinhVe}
-                  onChange={(val) => setForm({ ...form, loTrinhVe: val })}
-                  placeholder="Gõ điểm về (vd: Học viện KT&CN An ninh, Bắc Ninh)"
+                  onChange={(e) => setForm({ ...form, loTrinhVe: e.target.value })}
+                  placeholder="Nơi công tác → Học viện KT&CN An ninh (Bắc Ninh)"
+                  className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] bg-[#F8FAF9] text-[#1B2420] text-[13px] focus:outline-none focus:bg-white focus:border-[#275D3E]"
                 />
               </div>
               <div className="md:col-span-2">
-                <GoogleMapPreview destination={form.loTrinhDi} />
+                <GoogleMapPreview destination={form.diaDiemCongTac || form.loTrinhDi} />
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
