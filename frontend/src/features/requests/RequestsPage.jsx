@@ -3,7 +3,7 @@ import { Plus, Check, CornerUpLeft, Printer, FileDown, FileText, Eye, Search, Pe
 import { apiFetch } from '../../shared/api';
 import { StatusText, ApprovalStepper } from '../../shared/StatusBadge';
 import LocationAutocomplete, { GoogleMapPreview } from '../../shared/LocationAutocomplete';
-import { printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
+import { buildOrderFormHtml, printVehicleOrderForm, downloadVehicleOrderWord } from '../../shared/printOrderForm';
 import { MobileAccordionCard } from '../../shared/MobileAccordionCard';
 
 const DEFAULT_ORIGIN = 'Học viện KT&CN An ninh (Bắc Ninh)';
@@ -37,6 +37,8 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
   const [selected, setSelected] = useState(null);
   const [checkedIds, setCheckedIds] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
+  const [showFormPreview, setShowFormPreview] = useState(false);
+  const [showSelectedPreview, setShowSelectedPreview] = useState(false);
   const [staffOpen, setStaffOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [yKien, setYKien] = useState('');
@@ -186,6 +188,25 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
     setErr('');
     setMsg('');
   }
+
+  const livePreviewRequest = useMemo(() => {
+    const unitObj = units.find((u) => String(u.ma_don_vi) === String(form.maDonVi));
+    return {
+      so_phieu: editingId ? `PDX-${editingId}` : 'DỰ THẢO',
+      ten_don_vi: unitObj?.ten_don_vi || user?.unitName || '',
+      nguoi_de_nghi: form.tenNguoiDeNghi || user?.fullName || '',
+      lanh_dao_tiep_nhan: form.lanhDaoTiepNhan || '',
+      so_dien_thoai_lien_he: form.soDienThoai || '',
+      noi_dung_cong_tac: form.noiDungCongTac || '',
+      so_xe: form.soXe || 1,
+      so_cho: form.soCho || 7,
+      so_nguoi: form.soNguoi || 1,
+      tg_di_du_kien: form.tgDiDuKien ? form.tgDiDuKien.replace('T', ' ') : '',
+      tg_ve_du_kien: form.tgVeDuKien ? form.tgVeDuKien.replace('T', ' ') : '',
+      lo_trinh_di: form.loTrinhDi || '',
+      lo_trinh_ve: form.loTrinhVe || '',
+    };
+  }, [form, units, user, editingId]);
 
   async function saveRequest(isDraft) {
     setErr('');
@@ -660,11 +681,25 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                 <GoogleMapPreview destination={form.diaDiemCongTac || form.loTrinhDi} />
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowFormPreview((v) => !v)}
+                className={`h-9 px-3.5 rounded-md border text-[13px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  showFormPreview
+                    ? 'bg-[#EEF5F1] border-[#275D3E] text-[#1F4E34]'
+                    : 'bg-white border-[#D5DDD9] text-[#1B2420] hover:bg-[#F7F9F8]'
+                }`}
+              >
+                <Eye className="w-4 h-4" />
+                <span>{showFormPreview ? 'Ẩn xem trước biểu mẫu' : 'Xem trước biểu mẫu'}</span>
+              </button>
+              <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setShowCreate(false);
+                  setShowFormPreview(false);
                   setEditingId(null);
                   setForm(EMPTY_FORM);
                 }}
@@ -689,7 +724,44 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
               >
                 {editingId ? 'Lưu chỉnh sửa' : 'Gửi đề nghị trình ký'}
               </button>
+              </div>
             </div>
+
+            {/* Khung xem trước trực tiếp Biểu mẫu Đề nghị / Lệnh điều xe trước khi gửi */}
+            {showFormPreview && (
+              <div className="mt-3 border border-[#CFE0D6] rounded-xl overflow-hidden bg-[#F4F8F5]">
+                <div className="px-4 py-2.5 bg-[#EEF5F1] border-b border-[#D4E6DC] flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-semibold text-[#1D4E35]">
+                    Xem trước Biểu mẫu Đề nghị &amp; Lệnh điều xe (tự động điền theo dữ liệu đang nhập)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => printVehicleOrderForm(livePreviewRequest, null)}
+                      className="h-8 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>In / PDF</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadVehicleOrderWord(livePreviewRequest, null)}
+                      className="h-8 px-2.5 rounded-lg bg-[#275D3E] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <FileDown className="w-3.5 h-3.5" />
+                      <span>Tải Word</span>
+                    </button>
+                  </div>
+                </div>
+                <div className="p-3 bg-[#F3F6F4]">
+                  <iframe
+                    title="Xem trước biểu mẫu đề nghị xe"
+                    srcDoc={buildOrderFormHtml(livePreviewRequest, null)}
+                    className="w-full h-[580px] sm:h-[720px] border border-[#D4DCD7] rounded-lg bg-white"
+                  />
+                </div>
+              </div>
+            )}
           </form>
         )}
 
@@ -958,6 +1030,17 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   </>
                 )}
                 <button
+                  onClick={() => setShowSelectedPreview((v) => !v)}
+                  className={`h-8 px-3 rounded-md border text-[12px] flex items-center gap-1.5 cursor-pointer ${
+                    showSelectedPreview
+                      ? 'bg-[#EEF5F1] border-[#275D3E] text-[#1F4E34] font-semibold'
+                      : 'border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[#1B2420]'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>{showSelectedPreview ? 'Ẩn biểu mẫu' : 'Xem trước biểu mẫu'}</span>
+                </button>
+                <button
                   onClick={() => printVehicleOrderForm(selected, selected.orders?.[0] || null)}
                   className="h-8 px-3 rounded-md border border-[#D5DDD9] hover:bg-[#F7F9F8] text-[12px] flex items-center gap-1.5 cursor-pointer"
                 >
@@ -973,6 +1056,16 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                 </button>
               </div>
             </div>
+
+            {showSelectedPreview && (
+              <div className="border border-[#CFE0D6] rounded-xl overflow-hidden bg-[#F3F6F4] p-3">
+                <iframe
+                  title={`Xem trước biểu mẫu ${selected.so_phieu}`}
+                  srcDoc={buildOrderFormHtml(selected, selected.orders?.[0] || null)}
+                  className="w-full h-[580px] sm:h-[720px] border border-[#D4DCD7] rounded-lg bg-white"
+                />
+              </div>
+            )}
 
             <ApprovalStepper status={selected.trang_thai} approvals={selected.approvals} />
 
