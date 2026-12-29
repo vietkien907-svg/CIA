@@ -350,35 +350,38 @@ export default function App() {
       {/* MOBILE KIỂU 2: Màn hình thứ nhất — Trang chủ T07 + Lưới ô vuông kiểu VNeID to rõ, khoa học (< 1024px) */}
       {mobileHomeOpen && (
         <div className="lg:hidden flex flex-col h-full w-full bg-[#F6F9F7] overflow-hidden">
-          {/* Header Banner T07 khoa học, to rõ */}
-          <div className="px-5 pt-5 pb-5 bg-[#265840] text-white shrink-0 shadow-sm">
+          {/* Header Banner T07: Logo Học viện + Tên đầy đủ + Tên phần mềm chuẩn bản web máy tính + Thẻ cán bộ cân đối */}
+          <div className="px-4 pt-5 pb-4 bg-[#265840] text-white shrink-0 shadow-sm">
             <div className="flex items-center gap-3.5">
-              <div className="w-14 h-14 rounded-full bg-white p-1 shrink-0 shadow-xs flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-white p-1 shrink-0 shadow-sm flex items-center justify-center">
                 <img
                   src="/logo-hoc-vien.png"
                   alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
                   className="w-full h-full object-contain rounded-full"
                 />
               </div>
-              <div className="min-w-0 leading-snug">
-                <div className="text-[12px] font-medium text-white/85">
+              <div className="min-w-0 flex-1">
+                <div className="text-[11.5px] font-semibold uppercase tracking-wide text-[#D8F3E3] leading-snug">
                   Học viện Kỹ thuật và Công nghệ An ninh
                 </div>
-                <div className="text-[16.5px] font-bold tracking-tight text-white mt-0.5">
-                  Phần mềm Quản lý phương tiện Công vụ
+                <div className="mt-1 leading-tight">
+                  <div className="text-[12px] font-medium text-white/85">Phần mềm</div>
+                  <div className="text-[16.5px] font-bold text-white mt-0.5">
+                    Quản lý phương tiện Công vụ
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Thẻ thông tin cán bộ + tác vụ tài khoản nhanh */}
-            <div className="mt-4 bg-white/12 border border-white/18 rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-white text-[#1F4E34] text-[13.5px] font-bold flex items-center justify-center shrink-0">
+            {/* Thẻ thông tin cán bộ cân đối kích thước & vị trí */}
+            <div className="mt-4 bg-white/12 border border-white/18 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-white text-[#1F4E34] text-[13px] font-bold flex items-center justify-center shrink-0">
                   {initials}
                 </div>
-                <div className="min-w-0">
-                  <div className="text-[14.5px] font-bold text-white truncate">{user.fullName}</div>
-                  <div className="text-[12px] text-[#D8F3E3] truncate">{user.roleName}</div>
+                <div className="min-w-0 leading-snug">
+                  <div className="text-[13.5px] font-bold text-white truncate">{user.fullName}</div>
+                  <div className="text-[11.5px] text-[#D8F3E3] truncate">{user.roleName}</div>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -390,7 +393,7 @@ export default function App() {
                     setPwdErr('');
                   }}
                   title="Đổi mật khẩu"
-                  className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
                 >
                   <KeyRound className="w-4 h-4" />
                 </button>
@@ -398,7 +401,7 @@ export default function App() {
                   type="button"
                   onClick={logout}
                   title="Đăng xuất"
-                  className="w-9 h-9 rounded-xl bg-white/15 hover:bg-[#B84A39] text-white flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-xl bg-white/15 hover:bg-[#B84A39] text-white flex items-center justify-center cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
