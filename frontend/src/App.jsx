@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, LogOut, X, ChevronDown, ChevronRight } from 'lucide-react';
+import { KeyRound, LogOut, X, ChevronDown, ChevronRight, Menu } from 'lucide-react';
 import { apiFetch, getSavedUser, clearSession } from './shared/api';
 import { NAV_ITEMS, getDefaultPageForRole } from './shared/rbacConfig';
 import LoginPage from './features/auth/LoginPage';
@@ -26,6 +26,7 @@ export default function App() {
     return u ? getDefaultPageForRole(u.role) : null;
   });
   const [subTabs, setSubTabs] = useState({});
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showPwdModal, setShowPwdModal] = useState(false);
   const [pwdForm, setPwdForm] = useState({ oldPassword: '', newPassword: '', confirm: '' });
   const [pwdMsg, setPwdMsg] = useState('');
@@ -99,6 +100,7 @@ export default function App() {
     if (!hasChildren) {
       setPage(item.id);
       setExpandedModule(null);
+      setMobileMenuOpen(false);
       return;
     }
     if (expandedModule === item.id) {
@@ -116,6 +118,7 @@ export default function App() {
     setPage(modId);
     setExpandedModule(modId);
     setSubTabs((prev) => ({ ...prev, [modId]: subId }));
+    setMobileMenuOpen(false);
   }
 
   const initials = (user.fullName || 'ND')
@@ -151,137 +154,207 @@ export default function App() {
     }
   }
 
-  return (
-    <div className="h-screen w-screen flex overflow-hidden bg-white">
-      {/* Left Sidebar matching Institutional Forest-Green Light Theme (#F6F8F7) */}
-      {/* Left Sidebar: Vertical Single-Open Push-Down Accordion (No Scrollbar, Crisp SVG, Larger Typography) */}
-      <aside className="w-[272px] shrink-0 bg-[#F7F9F8] border-r border-[#E2E7E4] flex flex-col justify-between h-full">
-        <div className="flex flex-col min-h-0 flex-1">
-          <div className="px-5 pt-5 pb-4 flex flex-col items-center text-center border-b border-[#E6ECE8] shrink-0">
-            <img
-              src="/logo-hoc-vien.png"
-              alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
-              className="w-16 h-16 rounded-full object-contain mb-2.5"
-            />
-            <div className="text-center px-1 leading-snug">
-              <div className="text-[12px] font-medium text-[#5E6B64]">Phần mềm</div>
-              <div className="text-[14.5px] font-bold text-[#1B2420] mt-0.5">Quản lý phương tiện Công vụ</div>
-            </div>
+  const currentNavItem = allowedNav.find((i) => i.id === safePage);
+  const totalMobileBadge = pendingApprovalCount + driverNewOrderCount;
+
+  const sidebarContent = (
+    <>
+      <div className="flex flex-col min-h-0 flex-1">
+        <div className="px-5 pt-5 pb-4 flex flex-col items-center text-center border-b border-[#E6ECE8] shrink-0 relative">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Đóng menu"
+            className="lg:hidden absolute right-3 top-3 p-1.5 rounded-lg text-[#5E6B64] hover:bg-[#EDF3EF] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src="/logo-hoc-vien.png"
+            alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
+            className="w-16 h-16 rounded-full object-contain mb-2.5"
+          />
+          <div className="text-center px-1 leading-snug">
+            <div className="text-[12px] font-medium text-[#5E6B64]">Phần mềm</div>
+            <div className="text-[14.5px] font-bold text-[#1B2420] mt-0.5">Quản lý phương tiện Công vụ</div>
           </div>
+        </div>
 
-          <nav className="px-3 py-3.5 space-y-1 no-scrollbar overflow-y-auto flex-1">
-            {allowedNav.map((item) => {
-              const Icon = item.icon;
-              const hasChildren = Array.isArray(item.children) && item.children.length > 0;
-              const isModActive = safePage === item.id;
-              const isOpen = hasChildren && expandedModule === item.id;
-              const badgeCount =
-                item.id === 'approvals'
-                  ? pendingApprovalCount
-                  : item.id === 'driver'
-                  ? driverNewOrderCount
-                  : 0;
-              const activeSubId = subTabs[item.id] || item.children?.[0]?.id;
+        <nav className="px-3 py-3.5 space-y-1 no-scrollbar overflow-y-auto flex-1">
+          {allowedNav.map((item) => {
+            const Icon = item.icon;
+            const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+            const isModActive = safePage === item.id;
+            const isOpen = hasChildren && expandedModule === item.id;
+            const badgeCount =
+              item.id === 'approvals'
+                ? pendingApprovalCount
+                : item.id === 'driver'
+                ? driverNewOrderCount
+                : 0;
+            const activeSubId = subTabs[item.id] || item.children?.[0]?.id;
 
-              return (
-                <div key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleModuleClick(item)}
-                    className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[14.5px] text-left cursor-pointer transition-colors ${
-                      isModActive
-                        ? 'bg-[#E6F0EA] text-[#1D4E35] font-semibold'
-                        : 'text-[#2C3E35] hover:bg-[#EDF3EF] font-medium'
+            return (
+              <div key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => handleModuleClick(item)}
+                  className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[14.5px] text-left cursor-pointer transition-colors ${
+                    isModActive
+                      ? 'bg-[#E6F0EA] text-[#1D4E35] font-semibold'
+                      : 'text-[#2C3E35] hover:bg-[#EDF3EF] font-medium'
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon
+                      className={`w-[18px] h-[18px] shrink-0 ${
+                        isModActive ? 'text-[#265840]' : 'text-[#5A6B62]'
+                      }`}
+                      strokeWidth={1.8}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    {badgeCount > 0 && (
+                      <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#2E6B4E] text-white text-[11px] font-semibold inline-flex items-center justify-center">
+                        {badgeCount}
+                      </span>
+                    )}
+                    {hasChildren && (
+                      <span className="text-[#5E6B64]">
+                        {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                      </span>
+                    )}
+                  </span>
+                </button>
+
+                {hasChildren && (
+                  <div
+                    className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                      isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
                     }`}
                   >
-                    <span className="flex items-center gap-3 min-w-0">
-                      <Icon
-                        className={`w-[18px] h-[18px] shrink-0 ${
-                          isModActive ? 'text-[#265840]' : 'text-[#5A6B62]'
-                        }`}
-                        strokeWidth={1.8}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    <span className="flex items-center gap-1.5 shrink-0">
-                      {badgeCount > 0 && (
-                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#2E6B4E] text-white text-[11px] font-semibold inline-flex items-center justify-center">
-                          {badgeCount}
-                        </span>
-                      )}
-                      {hasChildren && (
-                        <span className="text-[#5E6B64]">
-                          {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-
-                  {hasChildren && (
-                    <div
-                      className={`grid transition-[grid-template-rows] duration-200 ease-out ${
-                        isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="mt-1 ml-5 pl-3 border-l-[1.5px] border-[#CFE0D6] space-y-0.5 pb-1.5">
-                          {item.children.map((sub) => {
-                            const subActive = isModActive && activeSubId === sub.id;
-                            return (
-                              <button
-                                key={sub.id}
-                                type="button"
-                                onClick={() => handleSubClick(item.id, sub.id)}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-[13.5px] cursor-pointer transition-colors ${
-                                  subActive
-                                    ? 'bg-white text-[#1D4E35] font-semibold border border-[#D4E4DA]'
-                                    : 'text-[#4B5751] hover:bg-[#EDF3EF] hover:text-[#1B2420]'
-                                }`}
-                              >
-                                {sub.label}
-                              </button>
-                            );
-                          })}
-                        </div>
+                    <div className="overflow-hidden">
+                      <div className="mt-1 ml-5 pl-3 border-l-[1.5px] border-[#CFE0D6] space-y-0.5 pb-1.5">
+                        {item.children.map((sub) => {
+                          const subActive = isModActive && activeSubId === sub.id;
+                          return (
+                            <button
+                              key={sub.id}
+                              type="button"
+                              onClick={() => handleSubClick(item.id, sub.id)}
+                              className={`w-full text-left px-3 py-2 rounded-lg text-[13.5px] cursor-pointer transition-colors ${
+                                subActive
+                                  ? 'bg-white text-[#1D4E35] font-semibold border border-[#D4E4DA]'
+                                  : 'text-[#4B5751] hover:bg-[#EDF3EF] hover:text-[#1B2420]'
+                              }`}
+                            >
+                              {sub.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
-                  )}
-                </div>
-              );
-            })}
-          </nav>
-        </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </div>
 
-        {/* Bottom User Profile Block + Đổi mật khẩu (F01 / UI-01) */}
-        <div className="p-3 border-t border-[#E2E7E4]">
-          <div className="flex items-center gap-2 px-1.5 py-1.5">
-            <div className="w-9 h-9 rounded-full bg-[#E3EDE7] text-[#1F4E34] text-[13px] font-semibold flex items-center justify-center shrink-0">
-              {initials}
+      {/* Bottom User Profile Block + Đổi mật khẩu (F01 / UI-01) */}
+      <div className="p-3 border-t border-[#E2E7E4]">
+        <div className="flex items-center gap-2 px-1.5 py-1.5">
+          <div className="w-9 h-9 rounded-full bg-[#E3EDE7] text-[#1F4E34] text-[13px] font-semibold flex items-center justify-center shrink-0">
+            {initials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-semibold text-[#1B2420] truncate">{user.fullName}</div>
+            <div className="text-[11.5px] text-[#5E6B64] truncate">{user.roleName}</div>
+          </div>
+          <button
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setShowPwdModal(true);
+              setPwdMsg('');
+              setPwdErr('');
+            }}
+            title="Đổi mật khẩu"
+            className="p-1.5 rounded-md text-[#5E6B64] hover:text-[#1F4E34] hover:bg-[#E3EDE7] cursor-pointer"
+          >
+            <KeyRound className="w-4 h-4" />
+          </button>
+          <button
+            onClick={logout}
+            title="Đăng xuất"
+            className="p-1.5 rounded-md text-[#5E6B64] hover:text-[#B84A39] hover:bg-[#FDF5F4] cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="h-screen w-screen flex flex-col lg:flex-row overflow-hidden bg-white">
+      {/* Mobile Top Bar (Kiểu 3: Thanh trên gọn gàng + Nút mở Menu đẩy dọc trên điện thoại < 1024px) */}
+      <header className="lg:hidden h-14 px-3.5 bg-[#F7F9F8] border-b border-[#E2E7E4] flex items-center justify-between gap-2 shrink-0 z-30">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Mở danh mục tính năng"
+            className="relative w-10 h-10 rounded-xl bg-white border border-[#DCE5DF] text-[#1D4E35] flex items-center justify-center shrink-0 active:scale-95 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" strokeWidth={2} />
+            {totalMobileBadge > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2E6B4E] text-white text-[10px] font-bold flex items-center justify-center">
+                {totalMobileBadge}
+              </span>
+            )}
+          </button>
+          <img
+            src="/logo-hoc-vien.png"
+            alt="Logo T07"
+            className="w-8 h-8 rounded-full object-contain shrink-0"
+          />
+          <div className="min-w-0 leading-tight">
+            <div className="text-[10.5px] font-medium text-[#5E6B64] truncate">
+              Quản lý phương tiện Công vụ
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-semibold text-[#1B2420] truncate">{user.fullName}</div>
-              <div className="text-[11.5px] text-[#5E6B64] truncate">{user.roleName}</div>
+            <div className="text-[15px] font-bold text-[#1B2420] truncate">
+              {currentNavItem?.label || 'Hệ thống T07'}
             </div>
-            <button
-              onClick={() => {
-                setShowPwdModal(true);
-                setPwdMsg('');
-                setPwdErr('');
-              }}
-              title="Đổi mật khẩu"
-              className="p-1.5 rounded-md text-[#5E6B64] hover:text-[#1F4E34] hover:bg-[#E3EDE7] cursor-pointer"
-            >
-              <KeyRound className="w-4 h-4" />
-            </button>
-            <button
-              onClick={logout}
-              title="Đăng xuất"
-              className="p-1.5 rounded-md text-[#5E6B64] hover:text-[#B84A39] hover:bg-[#FDF5F4] cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          className="w-9 h-9 rounded-full bg-[#E3EDE7] text-[#1F4E34] text-[12.5px] font-bold flex items-center justify-center shrink-0 cursor-pointer"
+          title={user.fullName}
+        >
+          {initials}
+        </button>
+      </header>
+
+      {/* Mobile Slide-in Drawer (Menu đẩy dọc y hệt bản máy tính) */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-[#1B2420]/35 backdrop-blur-[1px]"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className="relative z-10 w-[286px] max-w-[84vw] bg-[#F7F9F8] border-r border-[#E2E7E4] flex flex-col justify-between h-full shadow-xl">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop Left Sidebar: Vertical Single-Open Push-Down Accordion (No Scrollbar, Crisp SVG, Larger Typography) */}
+      <aside className="hidden lg:flex w-[272px] shrink-0 bg-[#F7F9F8] border-r border-[#E2E7E4] flex-col justify-between h-full">
+        {sidebarContent}
       </aside>
 
       {/* Main Content Area với nền ảnh Học viện KT&CN An ninh phủ lớp trắng mờ nhẹ để giữ độ đọc sắc nét */}

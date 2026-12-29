@@ -151,23 +151,23 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
   return (
     <div className="flex flex-col h-full bg-transparent">
       {/* Header gọn gàng, nền trắng */}
-      <div className="h-14 px-6 border-b border-[#E4EAE6] flex items-center justify-between bg-white/92 backdrop-blur-xs shrink-0">
-        <h2 className="text-[18px] font-semibold text-[#1B2420]">Chuyến đi của tôi</h2>
+      <div className="h-14 px-4 sm:px-6 border-b border-[#E4EAE6] flex items-center justify-between gap-2 bg-white/95 backdrop-blur-xs shrink-0">
+        <h2 className="text-[17px] sm:text-[18px] font-bold text-[#1B2420] truncate">Chuyến đi của tôi</h2>
         {vehicles.length > 0 && (
-          <span className="text-[12px] font-medium text-[#2D6A4F] bg-[#EEF5F1] border border-[#D4E6DC] px-3 py-1 rounded-full">
-            Xe phân công: {vehicles.map((v) => v.bien_kiem_soat).join(', ')}
+          <span className="text-[12.5px] font-semibold text-[#1D4E35] bg-[#EEF5F1] border border-[#D4E6DC] px-3 py-1 rounded-full shrink-0">
+            {vehicles.map((v) => v.bien_kiem_soat).join(', ')}
           </span>
         )}
       </div>
 
       {/* Thanh 2 Tab sạch sẽ */}
-      <div className="px-6 bg-white border-b border-[#E4EAE6] flex items-center gap-6 shrink-0">
+      <div className="px-4 sm:px-6 bg-white border-b border-[#E4EAE6] flex items-center gap-6 shrink-0">
         <button
           type="button"
           onClick={() => setActiveTab('orders')}
-          className={`py-3 text-[13.5px] border-b-2 transition-colors cursor-pointer ${
+          className={`py-3 text-[14px] border-b-2 transition-colors cursor-pointer ${
             activeTab === 'orders'
-              ? 'border-[#2E6B4E] text-[#2E6B4E] font-semibold'
+              ? 'border-[#2E6B4E] text-[#1D4E35] font-semibold'
               : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
           }`}
         >
@@ -176,9 +176,9 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
         <button
           type="button"
           onClick={() => setActiveTab('fuel')}
-          className={`py-3 text-[13.5px] border-b-2 transition-colors cursor-pointer ${
+          className={`py-3 text-[14px] border-b-2 transition-colors cursor-pointer ${
             activeTab === 'fuel'
-              ? 'border-[#2E6B4E] text-[#2E6B4E] font-semibold'
+              ? 'border-[#2E6B4E] text-[#1D4E35] font-semibold'
               : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
           }`}
         >
@@ -186,7 +186,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
         </button>
       </div>
 
-      <div className="p-6 max-w-3xl w-full space-y-4 overflow-y-auto">
+      <div className="p-4 sm:p-6 max-w-3xl w-full space-y-4 overflow-y-auto">
         {msg && (
           <div className="bg-[#EEF5F1] border border-[#C6DFD1] text-[#265840] px-4 py-2.5 rounded-lg text-[13px]">
             {msg}
@@ -240,38 +240,60 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                 </div>
               ) : (
                 orders.map((o) => (
-                  <div key={o.ma_lenh} className="bg-white border border-[#DFE6E2] rounded-xl overflow-hidden">
-                    <div className="px-4 py-2.5 bg-[#F6FAF7] border-b border-[#E6EEE9] flex items-center justify-between">
-                      <strong className="text-[13.5px] text-[#265840]">
-                        {o.so_lenh} · {o.bien_kiem_soat}
-                      </strong>
+                  <div key={o.ma_lenh} className="bg-white border border-[#D8E2DC] rounded-2xl overflow-hidden shadow-xs">
+                    <div className="px-4 sm:px-5 py-3 bg-[#F4F9F6] border-b border-[#E3ECE7] flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <strong className="text-[15px] font-bold text-[#1D4E35] truncate">{o.so_lenh}</strong>
+                        <span className="text-[12.5px] font-semibold text-[#265840] bg-white border border-[#CFE0D6] px-2.5 py-0.5 rounded-full shrink-0">
+                          {o.bien_kiem_soat}
+                        </span>
+                      </div>
                       <StatusText status={o.trang_thai} />
                     </div>
 
-                    <div className="p-4 space-y-3">
-                      <div>
-                        <div className="text-[14px] font-medium text-[#1B2420]">{o.noi_dung_cong_tac}</div>
-                        <div className="text-[12px] text-[#5E6B64] mt-1">
-                          Lộ trình: {o.lo_trinh_di} · Khung giờ: {o.khung_gio_bat_dau} → {o.khung_gio_ket_thuc} · Km GPS:{' '}
-                          <strong className="text-[#265840]">{o.tong_km_gps} km</strong>
-                        </div>
-                        {(o.nguoi_de_nghi || o.so_dien_thoai_lien_he) && (
-                          <div className="text-[12px] text-[#5E6B64] mt-1 flex flex-wrap items-center gap-2">
-                            <span>
-                              Liên hệ công tác: <strong className="text-[#1B2420]">{o.nguoi_de_nghi || o.ten_don_vi}</strong>
-                            </span>
-                            {o.so_dien_thoai_lien_he && (
-                              <a
-                                href={`tel:${String(o.so_dien_thoai_lien_he).replace(/[^0-9+]/g, '')}`}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EEF5F1] text-[#265840] font-medium hover:bg-[#E0EFE6]"
-                              >
-                                <Phone className="w-3 h-3" />
-                                <span>{o.so_dien_thoai_lien_he}</span>
-                              </a>
-                            )}
-                          </div>
-                        )}
+                    <div className="p-4 sm:p-5 space-y-3.5">
+                      <div className="text-[16px] font-semibold text-[#1B2420] leading-snug">
+                        {o.noi_dung_cong_tac}
                       </div>
+
+                      {/* Khối thông số khoa học, chia ô rõ ràng dễ đọc trên điện thoại */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="bg-[#F8FAF9] border border-[#E6ECE8] rounded-xl px-3.5 py-2.5">
+                          <div className="text-[11px] font-medium text-[#5E6B64]">Khung giờ thực hiện</div>
+                          <div className="text-[14px] font-semibold text-[#1B2420] mt-0.5">
+                            {o.khung_gio_bat_dau} → {o.khung_gio_ket_thuc}
+                          </div>
+                        </div>
+                        <div className="bg-[#F8FAF9] border border-[#E6ECE8] rounded-xl px-3.5 py-2.5">
+                          <div className="text-[11px] font-medium text-[#5E6B64]">Quãng đường GPS ghi nhận</div>
+                          <div className="text-[14px] font-bold text-[#1D4E35] mt-0.5">
+                            {o.tong_km_gps} km
+                          </div>
+                        </div>
+                        <div className="sm:col-span-2 bg-[#F8FAF9] border border-[#E6ECE8] rounded-xl px-3.5 py-2.5">
+                          <div className="text-[11px] font-medium text-[#5E6B64]">Lộ trình công tác</div>
+                          <div className="text-[14px] font-medium text-[#1B2420] mt-0.5 leading-snug">
+                            {o.lo_trinh_di}
+                          </div>
+                        </div>
+                      </div>
+
+                      {(o.nguoi_de_nghi || o.so_dien_thoai_lien_he) && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[13px] text-[#5E6B64]">
+                          <span>
+                            Đầu mối: <strong className="text-[#1B2420]">{o.nguoi_de_nghi || o.ten_don_vi}</strong>
+                          </span>
+                          {o.so_dien_thoai_lien_he && (
+                            <a
+                              href={`tel:${String(o.so_dien_thoai_lien_he).replace(/[^0-9+]/g, '')}`}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEF5F1] border border-[#D4E6DC] text-[#1D4E35] text-[13px] font-semibold hover:bg-[#E0EFE6]"
+                            >
+                              <Phone className="w-3.5 h-3.5" />
+                              <span>{o.so_dien_thoai_lien_he}</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
 
                       {o.trang_thai === 'HOAN_THANH' && (o.km_hn || o.km_v1 || o.km_v2 || o.km_v3) ? (
                         <div className="text-[12px] text-[#265840] bg-[#F4F8F5] border border-[#DCE6E0] rounded-lg px-3 py-1.5">
@@ -319,18 +341,18 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                             </div>
                           )}
 
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
                             <input
                               type="number"
                               placeholder={o.trang_thai === 'DANG_THUC_HIEN' ? 'Nhập ODO cuối' : 'Nhập ODO đầu (tùy chọn)'}
                               value={odoInput}
                               onChange={(e) => setOdoInput(e.target.value)}
-                              className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[13px] w-48 focus:outline-none focus:border-[#2E6B4E]"
+                              className="h-10 px-3.5 rounded-xl border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] w-full sm:w-52 focus:outline-none focus:border-[#2E6B4E]"
                             />
                             {!o.da_nhan_thong_bao && (
                               <button
                                 onClick={() => doOrderAction(o.ma_lenh, 'ACK')}
-                                className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[13px] flex items-center gap-1.5 cursor-pointer"
+                                className="h-10 px-4 rounded-xl border border-[#CFE0D6] bg-white hover:bg-[#F7F9F8] text-[#1D4E35] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                               >
                                 <CheckCircle2 className="w-4 h-4 text-[#2E6B4E]" />
                                 <span>Xác nhận nhận lệnh</span>
@@ -339,18 +361,18 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                             {o.trang_thai === 'DA_BAN_HANH' && (
                               <button
                                 onClick={() => doOrderAction(o.ma_lenh, 'START')}
-                                className="h-9 px-4 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                                className="h-10 px-5 rounded-xl bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                               >
-                                <Play className="w-3.5 h-3.5" />
+                                <Play className="w-4 h-4" />
                                 <span>Bắt đầu chuyến</span>
                               </button>
                             )}
                             {o.trang_thai === 'DANG_THUC_HIEN' && (
                               <button
                                 onClick={() => doOrderAction(o.ma_lenh, 'FINISH')}
-                                className="h-9 px-4 rounded-lg bg-[#B84A39] hover:bg-[#9C3B2C] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                                className="h-10 px-5 rounded-xl bg-[#B84A39] hover:bg-[#9C3B2C] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                               >
-                                <Square className="w-3.5 h-3.5" />
+                                <Square className="w-4 h-4" />
                                 <span>Kết thúc chuyến</span>
                               </button>
                             )}
