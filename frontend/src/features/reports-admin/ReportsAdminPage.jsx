@@ -169,7 +169,7 @@ export default function ReportsAdminPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-6 border-b border-[#E2E7E4] flex items-center justify-between bg-white shrink-0">
+      <div className="h-14 px-6 border-b border-[#DCE6F2] flex items-center justify-between bg-white shrink-0">
         <h2 className="text-[19px] font-semibold text-[#1B2420]">Xuất báo cáo</h2>
         {tab === 'summary' && (
           <button
@@ -182,7 +182,7 @@ export default function ReportsAdminPage() {
                 'XLSX'
               )
             }
-            className="h-9 px-3.5 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] disabled:opacity-50 text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3.5 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] disabled:opacity-50 text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>Xuất Excel (.xlsx)</span>
@@ -191,12 +191,12 @@ export default function ReportsAdminPage() {
       </div>
 
       {/* Underline tabs */}
-      <div className="px-6 border-b border-[#E2E7E4] flex gap-6 bg-white shrink-0">
+      <div className="px-6 border-b border-[#DCE6F2] flex gap-6 bg-white shrink-0">
         <button
           onClick={() => setTab('export')}
           className={`py-3 text-[13.5px] border-b-2 cursor-pointer ${
             tab === 'export'
-              ? 'border-[#275D3E] text-[#1F4E34] font-semibold'
+              ? 'border-[#1D5B9B] text-[#164B82] font-semibold'
               : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
           }`}
         >
@@ -206,7 +206,7 @@ export default function ReportsAdminPage() {
           onClick={() => setTab('summary')}
           className={`py-3 text-[13.5px] border-b-2 cursor-pointer ${
             tab === 'summary'
-              ? 'border-[#275D3E] text-[#1F4E34] font-semibold'
+              ? 'border-[#1D5B9B] text-[#164B82] font-semibold'
               : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
           }`}
         >
@@ -216,7 +216,7 @@ export default function ReportsAdminPage() {
 
       <div className="p-6 space-y-6 overflow-y-auto">
         {notice && (
-          <div className="bg-[#F4F8F5] border border-[#B7D3C2] text-[#1F4E34] px-4 py-2.5 rounded-lg text-[13px]">
+          <div className="bg-[#F4F8FC] border border-[#A8C7E8] text-[#164B82] px-4 py-2.5 rounded-lg text-[13px]">
             {notice}
           </div>
         )}
@@ -236,22 +236,22 @@ export default function ReportsAdminPage() {
                       onClick={() => setSelectedReport(rep.id)}
                       className={`w-full text-left px-4 py-3 rounded-lg border transition-colors cursor-pointer flex items-center justify-between gap-4 ${
                         active
-                          ? 'bg-[#F7FAF8] border-[#275D3E] ring-1 ring-[#275D3E]/20'
-                          : 'bg-white border-[#E2E7E4] hover:bg-[#F9FBFA]'
+                          ? 'bg-[#F7FAF8] border-[#1D5B9B] ring-1 ring-[#1D5B9B]/20'
+                          : 'bg-white border-[#DCE6F2] hover:bg-[#F9FBFA]'
                       }`}
                     >
                       <div>
-                        <div className={`text-[13.5px] ${active ? 'font-semibold text-[#1F4E34]' : 'font-medium text-[#1B2420]'}`}>
+                        <div className={`text-[13.5px] ${active ? 'font-semibold text-[#164B82]' : 'font-medium text-[#1B2420]'}`}>
                           {rep.title}
                         </div>
                         <div className="text-[12px] text-[#5E6B64] mt-0.5">{rep.desc}</div>
                       </div>
                       <span
                         className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center ${
-                          active ? 'border-[#275D3E]' : 'border-[#C5CFC9]'
+                          active ? 'border-[#1D5B9B]' : 'border-[#C5CFC9]'
                         }`}
                       >
-                        {active && <span className="w-2 h-2 rounded-full bg-[#275D3E]" />}
+                        {active && <span className="w-2 h-2 rounded-full bg-[#1D5B9B]" />}
                       </span>
                     </button>
                   );
@@ -266,7 +266,7 @@ export default function ReportsAdminPage() {
                 <select
                   value={scope}
                   onChange={(e) => setScope(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#275D3E]"
+                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
                 >
                   {SCOPE_OPTIONS.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -280,7 +280,7 @@ export default function ReportsAdminPage() {
                 <select
                   value={format}
                   onChange={(e) => setFormat(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#275D3E]"
+                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
                 >
                   <option value="XLSX">Excel (.xlsx)</option>
                   <option value="PDF">PDF (Bản in A4)</option>
@@ -289,7 +289,7 @@ export default function ReportsAdminPage() {
               <button
                 disabled={exporting}
                 onClick={handleExport}
-                className="h-9 px-5 rounded-lg bg-[#275D3E] hover:bg-[#1E4A31] disabled:opacity-50 text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-5 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] disabled:opacity-50 text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>{exporting ? 'Đang xuất...' : 'Xuất'}</span>
@@ -299,7 +299,7 @@ export default function ReportsAdminPage() {
             {/* Recent Exports History */}
             <div className="space-y-2.5 pt-2">
               <div className="text-[13.5px] font-semibold text-[#1B2420]">Đã xuất gần đây</div>
-              <div className="border border-[#E2E7E4] rounded-lg divide-y divide-[#EDF1EE] bg-white">
+              <div className="border border-[#DCE6F2] rounded-lg divide-y divide-[#EDF1EE] bg-white">
                 {recentExports.map((item) => (
                   <div
                     key={item.id}
@@ -320,7 +320,7 @@ export default function ReportsAdminPage() {
                         )
                       }
                       title="Tải lại"
-                      className="p-1.5 rounded-md text-[#5E6B64] hover:text-[#1F4E34] hover:bg-[#EBF1ED] cursor-pointer shrink-0"
+                      className="p-1.5 rounded-md text-[#5E6B64] hover:text-[#164B82] hover:bg-[#EAF2FB] cursor-pointer shrink-0"
                     >
                       <Download className="w-4 h-4" />
                     </button>
@@ -332,10 +332,10 @@ export default function ReportsAdminPage() {
         )}
 
         {tab === 'summary' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+          <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
             <table className="w-full min-w-[640px] text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                   <th className="py-2.5 px-4">Biển kiểm soát</th>
                   <th className="py-2.5 px-4">Loại xe</th>
                   <th className="py-2.5 px-4 text-right">Số chuyến</th>
@@ -347,7 +347,7 @@ export default function ReportsAdminPage() {
               <tbody className="divide-y divide-[#EDF1EE] bg-white">
                 {summary.map((s) => (
                   <tr key={s.bien_kiem_soat} className="hover:bg-[#F9FBFA]">
-                    <td className="py-3 px-4 font-semibold text-[#1F4E34]">{s.bien_kiem_soat}</td>
+                    <td className="py-3 px-4 font-semibold text-[#164B82]">{s.bien_kiem_soat}</td>
                     <td className="py-3 px-4">{s.loai_xe}</td>
                     <td className="py-3 px-4 text-right">{s.so_chuyen}</td>
                     <td className="py-3 px-4 text-right font-semibold">{Number(s.tong_km_gps).toFixed(2)} km</td>
@@ -358,7 +358,7 @@ export default function ReportsAdminPage() {
               </tbody>
               {summary.length > 0 && (
                 <tfoot>
-                  <tr className="bg-[#EBF1ED] text-[#1B2420] font-semibold border-t border-[#DCE3DF]">
+                  <tr className="bg-[#EAF2FB] text-[#1B2420] font-semibold border-t border-[#D4E3F3]">
                     <td colSpan={2} className="py-2.5 px-4">
                       Toàn đội xe · {summary.length} phương tiện
                     </td>

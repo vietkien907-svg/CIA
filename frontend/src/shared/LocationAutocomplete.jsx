@@ -98,7 +98,7 @@ export default function LocationAutocomplete({
   return (
     <div ref={wrapRef} className="relative">
       <div className="relative">
-        <MapPin className="w-3.5 h-3.5 text-[#275D3E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <MapPin className="w-3.5 h-3.5 text-[#1D5B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           required={required}
           value={value}
@@ -108,7 +108,7 @@ export default function LocationAutocomplete({
             setOpen(true);
           }}
           placeholder={placeholder}
-          className="w-full h-9 pl-8 pr-8 rounded-md border border-[#D5DDD9] text-[13px] focus:outline-none focus:border-[#275D3E]"
+          className="w-full h-9 pl-8 pr-8 rounded-md border border-[#D5DDD9] text-[13px] focus:outline-none focus:border-[#1D5B9B]"
         />
         {loading && (
           <Loader2 className="w-3.5 h-3.5 text-[#5E6B64] animate-spin absolute right-2.5 top-1/2 -translate-y-1/2" />
@@ -116,7 +116,7 @@ export default function LocationAutocomplete({
       </div>
 
       {open && combined.length > 0 && (
-        <div className="absolute z-40 mt-1 w-full bg-white border border-[#DCE3DF] rounded-lg shadow-sm overflow-hidden max-h-56 overflow-y-auto">
+        <div className="absolute z-40 mt-1 w-full bg-white border border-[#D4E3F3] rounded-lg shadow-sm overflow-hidden max-h-56 overflow-y-auto">
           {combined.map((item, idx) => (
             <button
               key={`${item.label}-${idx}`}
@@ -125,10 +125,10 @@ export default function LocationAutocomplete({
                 onChange(item.label);
                 setOpen(false);
               }}
-              className="w-full text-left px-3 py-2 hover:bg-[#F4F8F5] flex items-start justify-between gap-2 text-[12.5px] border-b last:border-b-0 border-[#EDF1EE] cursor-pointer"
+              className="w-full text-left px-3 py-2 hover:bg-[#F4F8FC] flex items-start justify-between gap-2 text-[12.5px] border-b last:border-b-0 border-[#EDF1EE] cursor-pointer"
             >
               <span className="flex items-start gap-1.5 text-[#1B2420] min-w-0">
-                <MapPin className="w-3.5 h-3.5 text-[#275D3E] shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-[#1D5B9B] shrink-0 mt-0.5" />
                 <span className="line-clamp-2">{item.label}</span>
               </span>
               <span className="text-[10.5px] text-[#5E6B64] shrink-0 whitespace-nowrap">{item.source}</span>
@@ -148,9 +148,9 @@ export function GoogleMapPreview({ destination, origin = 'Học viện Kỹ thu�
   if (!query) return null;
 
   return (
-    <div className="border border-[#DCE3DF] rounded-lg overflow-hidden bg-[#F7F9F8]">
-      <div className="px-3.5 py-2 bg-[#EBF1ED] border-b border-[#DCE3DF] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-        <span className="font-medium text-[#1F4E34] flex items-center gap-1.5 min-w-0">
+    <div className="border border-[#D4E3F3] rounded-lg overflow-hidden bg-[#F4F8FC]">
+      <div className="px-3.5 py-2 bg-[#EAF2FB] border-b border-[#D4E3F3] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+        <span className="font-medium text-[#164B82] flex items-center gap-1.5 min-w-0">
           <MapPin className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">Vị trí trên Google Maps: {query}</span>
         </span>
@@ -158,7 +158,7 @@ export function GoogleMapPreview({ destination, origin = 'Học viện Kỹ thu�
           href={buildGoogleMapsDirectionsUrl(origin, query)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-[#275D3E] hover:underline font-medium shrink-0"
+          className="inline-flex items-center gap-1 text-[#1D5B9B] hover:underline font-medium shrink-0"
         >
           <span>Mở chỉ đường Google Maps</span>
           <ExternalLink className="w-3.5 h-3.5" />

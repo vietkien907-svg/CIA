@@ -2,13 +2,13 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --brand: #275D3E;
-  --brand-hover: #1E4A31;
+  --brand: #1D5B9B;
+  --brand-hover: #164B82;
   --sidebar-bg: #F6F8F7;
-  --nav-active-bg: #E3EDE7;
-  --nav-active-text: #1F4E34;
-  --table-header: #EBF1ED;
-  --border-hairline: #DCE3DF;
+  --nav-active-bg: #E3EFFB;
+  --nav-active-text: #164B82;
+  --table-header: #EAF2FB;
+  --border-hairline: #D4E3F3;
   --text-main: #1B2420;
   --text-sub: #5E6B64;
 }
@@ -31,5 +31,5 @@ body {
 .leaflet-container {
   z-index: 10;
   border-radius: 8px;
-  border: 1px solid #DCE3DF;
+  border: 1px solid #D4E3F3;
 }

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { KeyRound, LogOut, X, ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react';
 import { apiFetch, getSavedUser, clearSession } from './shared/api';
 import { NAV_ITEMS, getDefaultPageForRole } from './shared/rbacConfig';
+import { loadCampusBgConfig, getAllCampusBackgrounds } from './shared/campusBackground';
 import LoginPage from './features/auth/LoginPage';
 import DashboardPage from './features/dashboard/DashboardPage';
 import RequestsPage from './features/requests/RequestsPage';
@@ -29,6 +30,25 @@ export default function App() {
   const [subTabs, setSubTabs] = useState({});
   const [mobileHomeOpen, setMobileHomeOpen] = useState(true);
   const [showPwdModal, setShowPwdModal] = useState(false);
+  const [bgConfig, setBgConfig] = useState(() => loadCampusBgConfig());
+  const [bgIndex, setBgIndex] = useState(0);
+
+  useEffect(() => {
+    const syncBg = () => setBgConfig(loadCampusBgConfig());
+    window.addEventListener('t07-bg-updated', syncBg);
+    return () => window.removeEventListener('t07-bg-updated', syncBg);
+  }, []);
+
+  const campusImages = getAllCampusBackgrounds(bgConfig);
+
+  useEffect(() => {
+    if (!bgConfig.autoRotate || campusImages.length <= 1) return undefined;
+    const ms = Math.max(8, Number(bgConfig.intervalSec) || 30) * 1000;
+    const id = setInterval(() => {
+      setBgIndex((prev) => (prev + 1) % campusImages.length);
+    }, ms);
+    return () => clearInterval(id);
+  }, [bgConfig.autoRotate, bgConfig.intervalSec, campusImages.length]);
   const [pwdForm, setPwdForm] = useState({ oldPassword: '', newPassword: '', confirm: '' });
   const [pwdMsg, setPwdMsg] = useState('');
   const [pwdErr, setPwdErr] = useState('');
@@ -236,7 +256,7 @@ export default function App() {
   const sidebarContent = (
     <>
       <div className="flex flex-col min-h-0 flex-1">
-        <div className="px-5 pt-5 pb-4 flex flex-col items-center text-center border-b border-[#E6ECE8] shrink-0">
+        <div className="px-5 pt-5 pb-4 flex flex-col items-center text-center border-b border-[#E2EBF4] shrink-0">
           <img
             src="/logo-hoc-vien.png"
             alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
@@ -269,14 +289,14 @@ export default function App() {
                   onClick={() => handleModuleClick(item)}
                   className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[14.5px] text-left cursor-pointer transition-colors ${
                     isModActive
-                      ? 'bg-[#E6F0EA] text-[#1D4E35] font-semibold'
-                      : 'text-[#2C3E35] hover:bg-[#EDF3EF] font-medium'
+                      ? 'bg-[#E3EFFB] text-[#164B82] font-semibold'
+                      : 'text-[#2C3E35] hover:bg-[#EAF2FB] font-medium'
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
                     <Icon
                       className={`w-[18px] h-[18px] shrink-0 ${
-                        isModActive ? 'text-[#265840]' : 'text-[#5A6B62]'
+                        isModActive ? 'text-[#1D5B9B]' : 'text-[#5A6B62]'
                       }`}
                       strokeWidth={1.8}
                     />
@@ -284,7 +304,7 @@ export default function App() {
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0">
                     {badgeCount > 0 && (
-                      <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#2E6B4E] text-white text-[11px] font-semibold inline-flex items-center justify-center">
+                      <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#1D5B9B] text-white text-[11px] font-semibold inline-flex items-center justify-center">
                         {badgeCount}
                       </span>
                     )}
@@ -303,7 +323,7 @@ export default function App() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="mt-1 ml-5 pl-3 border-l-[1.5px] border-[#CFE0D6] space-y-0.5 pb-1.5">
+                      <div className="mt-1 ml-5 pl-3 border-l-[1.5px] border-[#C2D8EE] space-y-0.5 pb-1.5">
                         {item.children.map((sub) => {
                           const subActive = isModActive && activeSubId === sub.id;
                           return (
@@ -313,8 +333,8 @@ export default function App() {
                               onClick={() => handleSubClick(item.id, sub.id)}
                               className={`w-full text-left px-3 py-2 rounded-lg text-[13.5px] cursor-pointer transition-colors ${
                                 subActive
-                                  ? 'bg-white text-[#1D4E35] font-semibold border border-[#D4E4DA]'
-                                  : 'text-[#4B5751] hover:bg-[#EDF3EF] hover:text-[#1B2420]'
+                                  ? 'bg-white text-[#164B82] font-semibold border border-[#C2D8EE]'
+                                  : 'text-[#4B5751] hover:bg-[#EAF2FB] hover:text-[#1B2420]'
                               }`}
                             >
                               {sub.label}
@@ -332,9 +352,9 @@ export default function App() {
       </div>
 
       {/* Bottom User Profile Block + Đổi mật khẩu (F01 / UI-01) */}
-      <div className="p-3 border-t border-[#E2E7E4]">
+      <div className="p-3 border-t border-[#DCE6F2]">
         <div className="flex items-center gap-2 px-1.5 py-1.5">
-          <div className="w-9 h-9 rounded-full bg-[#E3EDE7] text-[#1F4E34] text-[13px] font-semibold flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-full bg-[#E3EFFB] text-[#164B82] text-[13px] font-semibold flex items-center justify-center shrink-0">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
@@ -348,7 +368,7 @@ export default function App() {
               setPwdErr('');
             }}
             title="Đổi mật khẩu"
-            className="p-1.5 rounded-md text-[#5E6B64] hover:text-[#1F4E34] hover:bg-[#E3EDE7] cursor-pointer"
+            className="p-1.5 rounded-md text-[#5E6B64] hover:text-[#164B82] hover:bg-[#E3EFFB] cursor-pointer"
           >
             <KeyRound className="w-4 h-4" />
           </button>
@@ -368,9 +388,9 @@ export default function App() {
     <div className="h-screen w-screen flex flex-col lg:flex-row overflow-hidden bg-white">
       {/* MOBILE KIỂU 2: Màn hình thứ nhất — Trang chủ T07 + Lưới ô vuông kiểu VNeID to rõ, khoa học (< 1024px) */}
       {mobileHomeOpen && (
-        <div className="lg:hidden flex flex-col h-full w-full bg-[#F6F9F7] overflow-hidden">
+        <div className="lg:hidden flex flex-col h-full w-full bg-[#F4F8FC] overflow-hidden">
           {/* Header Banner T07: Logo Học viện + Tên đầy đủ + Tên phần mềm chuẩn bản web máy tính + Thẻ cán bộ cân đối */}
-          <div className="px-4 pt-5 pb-4 bg-[#265840] text-white shrink-0 shadow-sm">
+          <div className="px-4 pt-5 pb-4 bg-[#1D5B9B] text-white shrink-0 shadow-sm">
             <div className="flex items-center gap-3.5">
               <div className="w-16 h-16 rounded-full bg-white p-1 shrink-0 shadow-sm flex items-center justify-center">
                 <img
@@ -380,7 +400,7 @@ export default function App() {
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-[11.5px] font-semibold uppercase tracking-wide text-[#D8F3E3] leading-snug">
+                <div className="text-[11.5px] font-semibold uppercase tracking-wide text-[#DCEBFF] leading-snug">
                   Học viện Kỹ thuật và Công nghệ An ninh
                 </div>
                 <div className="mt-1 leading-tight">
@@ -395,12 +415,12 @@ export default function App() {
             {/* Thẻ thông tin cán bộ cân đối kích thước & vị trí */}
             <div className="mt-4 bg-white/12 border border-white/18 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-full bg-white text-[#1F4E34] text-[13px] font-bold flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-full bg-white text-[#164B82] text-[13px] font-bold flex items-center justify-center shrink-0">
                   {initials}
                 </div>
                 <div className="min-w-0 leading-snug">
                   <div className="text-[13.5px] font-bold text-white truncate">{user.fullName}</div>
-                  <div className="text-[11.5px] text-[#D8F3E3] truncate">{user.roleName}</div>
+                  <div className="text-[11.5px] text-[#DCEBFF] truncate">{user.roleName}</div>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -434,7 +454,7 @@ export default function App() {
               <span className="text-[12.5px] font-bold uppercase tracking-wider text-[#4F6158]">
                 Danh mục tác vụ
               </span>
-              <span className="text-[12px] font-medium text-[#265840] bg-[#E6F0EA] px-2.5 py-0.5 rounded-full">
+              <span className="text-[12px] font-medium text-[#1D5B9B] bg-[#E3EFFB] px-2.5 py-0.5 rounded-full">
                 {mobileTiles.length} chức năng
               </span>
             </div>
@@ -447,14 +467,14 @@ export default function App() {
                     key={tile.key}
                     type="button"
                     onClick={() => handleMobileTileClick(tile)}
-                    className="relative bg-white border border-[#DCE5DF] hover:border-[#2E6B4E] active:scale-[0.98] rounded-2xl p-4.5 text-left flex flex-col justify-between min-h-[132px] shadow-2xs transition-all cursor-pointer"
+                    className="relative bg-white border border-[#D4E3F3] hover:border-[#1D5B9B] active:scale-[0.98] rounded-2xl p-4.5 text-left flex flex-col justify-between min-h-[132px] shadow-2xs transition-all cursor-pointer"
                   >
                     {tile.badge > 0 && (
-                      <span className="absolute top-3.5 right-3.5 min-w-[24px] h-6 px-1.5 rounded-full bg-[#2E6B4E] text-white text-[12px] font-bold flex items-center justify-center">
+                      <span className="absolute top-3.5 right-3.5 min-w-[24px] h-6 px-1.5 rounded-full bg-[#1D5B9B] text-white text-[12px] font-bold flex items-center justify-center">
                         {tile.badge}
                       </span>
                     )}
-                    <div className="w-12 h-12 rounded-2xl bg-[#EEF5F1] text-[#265840] flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-2xl bg-[#EAF2FB] text-[#1D5B9B] flex items-center justify-center">
                       <Icon className="w-6 h-6" strokeWidth={1.85} />
                     </div>
                     <div className="mt-3">
@@ -475,14 +495,14 @@ export default function App() {
 
       {/* MOBILE KIỂU 2: Thanh tiêu đề + Nút ← Quay lại khi đã mở vào 1 tính năng (< 1024px) */}
       {!mobileHomeOpen && (
-        <div className="lg:hidden bg-white border-b border-[#E2E7E4] shrink-0 z-30">
+        <div className="lg:hidden bg-white border-b border-[#DCE6F2] shrink-0 z-30">
           <header className="h-14 px-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileHomeOpen(true)}
                 aria-label="Quay lại Trang chủ"
-                className="w-10 h-10 rounded-xl bg-[#F4F8F5] border border-[#DCE5DF] text-[#1D4E35] flex items-center justify-center shrink-0 active:scale-95 cursor-pointer"
+                className="w-10 h-10 rounded-xl bg-[#F4F8FC] border border-[#D4E3F3] text-[#164B82] flex items-center justify-center shrink-0 active:scale-95 cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" strokeWidth={2.2} />
               </button>
@@ -514,8 +534,8 @@ export default function App() {
                     onClick={() => handleSubClick(currentNavItem.id, sub.id)}
                     className={`px-3 py-1.5 rounded-lg text-[12.5px] whitespace-nowrap cursor-pointer transition-colors ${
                       subActive
-                        ? 'bg-[#2E6B4E] text-white font-semibold'
-                        : 'bg-[#F4F8F5] text-[#4B5751] border border-[#E2E7E4]'
+                        ? 'bg-[#1D5B9B] text-white font-semibold'
+                        : 'bg-[#F4F8FC] text-[#4B5751] border border-[#DCE6F2]'
                     }`}
                   >
                     {sub.label}
@@ -528,16 +548,27 @@ export default function App() {
       )}
 
       {/* Desktop Left Sidebar: Vertical Single-Open Push-Down Accordion (No Scrollbar, Crisp SVG, Larger Typography) */}
-      <aside className="hidden lg:flex w-[272px] shrink-0 bg-[#F7F9F8] border-r border-[#E2E7E4] flex-col justify-between h-full">
+      <aside className="hidden lg:flex w-[272px] shrink-0 bg-[#F4F8FC] border-r border-[#DCE6F2] flex-col justify-between h-full">
         {sidebarContent}
       </aside>
 
-      {/* Main Content Area với nền ảnh Học viện KT&CN An ninh phủ lớp trắng mờ nhẹ để giữ độ đọc sắc nét */}
+      {/* Main Content Area với nền ảnh Học viện KT&CN An ninh tự động chuyển mượt (cross-fade) */}
       <main
-        className={`${mobileHomeOpen ? 'hidden lg:block' : 'block'} flex-1 min-w-0 h-full overflow-hidden relative bg-cover bg-center`}
-        style={{ backgroundImage: "url('/bg-hoc-vien.jpg')" }}
+        className={`${mobileHomeOpen ? 'hidden lg:block' : 'block'} flex-1 min-w-0 h-full overflow-hidden relative bg-[#F4F8FC]`}
       >
-        <div className="absolute inset-0 bg-white/86 backdrop-blur-[1.5px] pointer-events-none" />
+        {campusImages.map((img, idx) => (
+          <div
+            key={img.id}
+            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out pointer-events-none ${
+              idx === bgIndex % campusImages.length ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{ backgroundImage: `url('${img.url}')` }}
+          />
+        ))}
+        <div
+          className="absolute inset-0 backdrop-blur-[1.2px] pointer-events-none transition-colors duration-300"
+          style={{ backgroundColor: `rgba(255, 255, 255, ${((bgConfig.overlayPct ?? 84) / 100).toFixed(2)})` }}
+        />
         <div className="relative z-10 h-full w-full overflow-hidden">
           {safePage === 'dashboard' && <DashboardPage user={user} onNavigate={setPage} />}
           {safePage === 'requests' && (
@@ -564,19 +595,19 @@ export default function App() {
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
           <form
             onSubmit={handleChangePassword}
-            className="bg-white border border-[#DCE3DF] rounded-xl w-full max-w-[380px] p-5 space-y-4"
+            className="bg-white border border-[#D4E3F3] rounded-xl w-full max-w-[380px] p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <div className="text-[15px] font-semibold text-[#1B2420]">Đổi mật khẩu</div>
               <button
                 type="button"
                 onClick={() => setShowPwdModal(false)}
-                className="p-1 rounded text-[#5E6B64] hover:bg-[#F7F9F8] cursor-pointer"
+                className="p-1 rounded text-[#5E6B64] hover:bg-[#F4F8FC] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            {pwdMsg && <div className="bg-[#F4F8F5] border border-[#B7D3C2] text-[#1F4E34] px-3 py-2 rounded text-[12.5px]">{pwdMsg}</div>}
+            {pwdMsg && <div className="bg-[#F4F8FC] border border-[#A8C7E8] text-[#164B82] px-3 py-2 rounded text-[12.5px]">{pwdMsg}</div>}
             {pwdErr && <div className="bg-[#FDF5F4] border border-[#E5B8B1] text-[#B84A39] px-3 py-2 rounded text-[12.5px]">{pwdErr}</div>}
             <div className="space-y-3 text-[13px]">
               <div>
@@ -621,7 +652,7 @@ export default function App() {
               </button>
               <button
                 type="submit"
-                className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium cursor-pointer"
+                className="h-9 px-4 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13px] font-medium cursor-pointer"
               >
                 Lưu mật khẩu
               </button>

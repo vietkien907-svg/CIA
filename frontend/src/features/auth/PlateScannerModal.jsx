@@ -125,11 +125,11 @@ export default function PlateScannerModal({ onClose, onResolved }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-white rounded-2xl border border-[#DCE3DF] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-lg bg-white rounded-2xl border border-[#D4E3F3] shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-[#E2E7E4] flex items-center justify-between bg-[#F6F8F7]">
+        <div className="px-5 py-3.5 border-b border-[#DCE6F2] flex items-center justify-between bg-[#F6F8F7]">
           <div className="flex items-center gap-2">
-            <ScanLine className="w-5 h-5 text-[#275D3E]" />
+            <ScanLine className="w-5 h-5 text-[#1D5B9B]" />
             <div>
               <h3 className="text-[15px] font-semibold text-[#1B2420]">Quét biển số xe đăng nhập (Lái xe)</h3>
               <p className="text-[11.5px] text-[#5E6B64]">Nhận diện BKS công vụ → tự khớp đúng tài khoản &amp; lệnh xe</p>
@@ -186,12 +186,12 @@ export default function PlateScannerModal({ onClose, onResolved }) {
             <button
               type="button"
               onClick={cameraActive ? stopCamera : startCamera}
-              className="h-9 px-3 rounded-lg bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[12.5px] font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[12.5px] font-medium flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Camera className="w-4 h-4" />
               <span>{cameraActive ? 'Tắt camera' : 'Mở Camera quét BKS'}</span>
             </button>
-            <label className="h-9 px-3 rounded-lg border border-[#D5DDD9] hover:bg-[#F7F9F8] text-[#1B2420] text-[12.5px] font-medium flex items-center justify-center gap-1.5 cursor-pointer">
+            <label className="h-9 px-3 rounded-lg border border-[#D5DDD9] hover:bg-[#F4F8FC] text-[#1B2420] text-[12.5px] font-medium flex items-center justify-center gap-1.5 cursor-pointer">
               <Upload className="w-4 h-4" />
               <span>Tải ảnh biển số</span>
               <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleUploadImage} />
@@ -215,13 +215,13 @@ export default function PlateScannerModal({ onClose, onResolved }) {
                 value={plateInput}
                 onChange={(e) => setPlateInput(e.target.value)}
                 placeholder="VD: 80A-012.34"
-                className="flex-1 h-9 px-3 rounded-lg border border-[#D5DDD9] font-mono text-[13.5px] uppercase focus:outline-none focus:border-[#275D3E]"
+                className="flex-1 h-9 px-3 rounded-lg border border-[#D5DDD9] font-mono text-[13.5px] uppercase focus:outline-none focus:border-[#1D5B9B]"
               />
               <button
                 type="button"
                 disabled={scanning}
                 onClick={() => lookupPlate(plateInput)}
-                className="h-9 px-4 rounded-lg bg-[#1F4E34] hover:bg-[#173B27] text-white text-[12.5px] font-medium cursor-pointer disabled:opacity-60"
+                className="h-9 px-4 rounded-lg bg-[#164B82] hover:bg-[#173B27] text-white text-[12.5px] font-medium cursor-pointer disabled:opacity-60"
               >
                 {scanning ? 'Đang khớp...' : 'Khớp tài khoản'}
               </button>
@@ -237,7 +237,7 @@ export default function PlateScannerModal({ onClose, onResolved }) {
                   key={s.plate}
                   type="button"
                   onClick={() => handleSampleScan(s.plate)}
-                  className="text-left px-2.5 py-2 rounded-lg border border-[#DCE3DF] hover:border-[#275D3E] hover:bg-[#F4F8F5] cursor-pointer transition-colors"
+                  className="text-left px-2.5 py-2 rounded-lg border border-[#D4E3F3] hover:border-[#1D5B9B] hover:bg-[#F4F8FC] cursor-pointer transition-colors"
                 >
                   <div className="font-mono font-bold text-[12.5px] text-[#0B4DA2]">{s.plate}</div>
                   <div className="text-[11px] text-[#5E6B64] truncate">{s.hint}</div>
@@ -255,13 +255,13 @@ export default function PlateScannerModal({ onClose, onResolved }) {
 
           {/* Resolved Match Card */}
           {resolved && (
-            <div className="rounded-xl border border-[#B7D3C2] bg-[#F4F8F5] p-3.5 space-y-2.5">
+            <div className="rounded-xl border border-[#A8C7E8] bg-[#F4F8FC] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#1F4E34]">
+                <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#164B82]">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Khớp thành công biển số {resolved.vehicle.bien_kiem_soat}</span>
                 </div>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#B7D3C2] text-[#1F4E34] font-medium">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#A8C7E8] text-[#164B82] font-medium">
                   {resolved.matchSource === 'LENH_DIEU_XE' ? 'Theo Lệnh đang chạy' : 'Xe phụ trách chính'}
                 </span>
               </div>
@@ -280,7 +280,7 @@ export default function PlateScannerModal({ onClose, onResolved }) {
                   </span>
                 </div>
                 {resolved.activeOrder && (
-                  <div className="text-[12px] text-[#1F4E34]">
+                  <div className="text-[12px] text-[#164B82]">
                     Lệnh điều xe đang hiệu lực: <strong>{resolved.activeOrder.so_lenh}</strong>
                   </div>
                 )}
@@ -291,7 +291,7 @@ export default function PlateScannerModal({ onClose, onResolved }) {
                   stopCamera();
                   onResolved(resolved);
                 }}
-                className="w-full h-9 rounded-lg bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-semibold cursor-pointer"
+                className="w-full h-9 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13px] font-semibold cursor-pointer"
               >
                 Dùng biển số này để đăng nhập (Xác thực PIN)
               </button>

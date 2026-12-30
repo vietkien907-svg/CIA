@@ -92,7 +92,7 @@ export default function LoginPage({ onLogin }) {
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5E6B64]">
               Bộ Công an
             </div>
-            <div className="text-[14px] font-bold text-[#1F4E34] tracking-tight">
+            <div className="text-[14px] font-bold text-[#164B82] tracking-tight">
               HỌC VIỆN KỸ THUẬT VÀ CÔNG NGHỆ AN NINH
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function LoginPage({ onLogin }) {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] text-[13.5px] focus:outline-none focus:border-[#275D3E]"
+                className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] text-[13.5px] focus:outline-none focus:border-[#1D5B9B]"
                 placeholder="Nhập tên đăng nhập"
                 required
               />
@@ -153,7 +153,7 @@ export default function LoginPage({ onLogin }) {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] text-[13.5px] focus:outline-none focus:border-[#275D3E]"
+                className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] text-[13.5px] focus:outline-none focus:border-[#1D5B9B]"
                 placeholder="••••••"
                 required
               />
@@ -168,7 +168,7 @@ export default function LoginPage({ onLogin }) {
                   <button
                     type="button"
                     onClick={() => setShowScanner(true)}
-                    className="text-[12px] font-semibold text-[#1F4E34] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    className="text-[12px] font-semibold text-[#164B82] hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
                     <ScanLine className="w-3.5 h-3.5" />
                     <span>Quét biển số xe</span>
@@ -180,7 +180,7 @@ export default function LoginPage({ onLogin }) {
                     setUsername(e.target.value);
                     setScannedInfo(null);
                   }}
-                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] focus:outline-none focus:border-[#275D3E]"
+                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] focus:outline-none focus:border-[#1D5B9B]"
                 >
                   {DRIVER_ACCOUNTS.map((d) => (
                     <option key={d.user} value={d.user}>
@@ -189,7 +189,7 @@ export default function LoginPage({ onLogin }) {
                   ))}
                 </select>
                 {scannedInfo && (
-                  <div className="flex items-center gap-1.5 text-[12px] text-[#1F4E34] bg-[#F4F8F5] border border-[#B7D3C2] rounded-lg px-2.5 py-1.5">
+                  <div className="flex items-center gap-1.5 text-[12px] text-[#164B82] bg-[#F4F8FC] border border-[#A8C7E8] rounded-lg px-2.5 py-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       Đã quét BKS <strong>{scannedInfo.vehicle.bien_kiem_soat}</strong> → {scannedInfo.driverName} (nhập PIN/mật khẩu để vào)
@@ -207,7 +207,7 @@ export default function LoginPage({ onLogin }) {
                 <select
                   value={unitId}
                   onChange={(e) => setUnitId(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] focus:outline-none focus:border-[#275D3E]"
+                  className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] focus:outline-none focus:border-[#1D5B9B]"
                 >
                   {Array.from(new Set(units.map((u) => u.nhom || 'Đơn vị khác'))).map((group) => (
                     <optgroup key={group} label={group}>
@@ -235,8 +235,8 @@ export default function LoginPage({ onLogin }) {
                     onClick={() => setSubTeam('DOI_XE')}
                     className={`h-8 px-2.5 rounded-lg border text-[12px] font-medium cursor-pointer transition-colors ${
                       subTeam === 'DOI_XE'
-                        ? 'bg-[#E3EDE7] border-[#275D3E] text-[#1F4E34]'
-                        : 'bg-white border-[#D5DDD9] text-[#2C3E35] hover:bg-[#F7F9F8]'
+                        ? 'bg-[#E3EFFB] border-[#1D5B9B] text-[#164B82]'
+                        : 'bg-white border-[#D5DDD9] text-[#2C3E35] hover:bg-[#F4F8FC]'
                     }`}
                   >
                     Đội xe (Điều phối)
@@ -246,8 +246,8 @@ export default function LoginPage({ onLogin }) {
                     onClick={() => setSubTeam('DOI_KE_TOAN')}
                     className={`h-8 px-2.5 rounded-lg border text-[12px] font-medium cursor-pointer transition-colors ${
                       subTeam === 'DOI_KE_TOAN'
-                        ? 'bg-[#E3EDE7] border-[#275D3E] text-[#1F4E34]'
-                        : 'bg-white border-[#D5DDD9] text-[#2C3E35] hover:bg-[#F7F9F8]'
+                        ? 'bg-[#E3EFFB] border-[#1D5B9B] text-[#164B82]'
+                        : 'bg-white border-[#D5DDD9] text-[#2C3E35] hover:bg-[#F4F8FC]'
                     }`}
                   >
                     Đội Kế toán (Thống kê)
@@ -265,7 +265,7 @@ export default function LoginPage({ onLogin }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-10 bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13.5px] font-medium rounded-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-1"
+              className="w-full h-10 bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13.5px] font-medium rounded-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 mt-1"
             >
               <LogIn className="w-4 h-4" />
               <span>{loading ? 'Đang đăng nhập...' : 'Đăng nhập'}</span>
@@ -275,7 +275,7 @@ export default function LoginPage({ onLogin }) {
               <button
                 type="button"
                 onClick={() => setShowScanner(true)}
-                className="w-full h-9 border border-[#275D3E] text-[#1F4E34] hover:bg-[#F4F8F5] text-[13px] font-medium rounded-lg flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-9 border border-[#1D5B9B] text-[#164B82] hover:bg-[#F4F8FC] text-[13px] font-medium rounded-lg flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ScanLine className="w-4 h-4" />
                 <span>Quét biển số xe (Đăng nhập Lái xe)</span>
@@ -283,7 +283,7 @@ export default function LoginPage({ onLogin }) {
             )}
           </form>
 
-          <div className="mt-5 pt-4 border-t border-[#E2E7E4]">
+          <div className="mt-5 pt-4 border-t border-[#DCE6F2]">
             <div className="text-[11.5px] text-[#5E6B64] mb-2">
               Tài khoản kiểm thử nhanh (mật khẩu: <strong className="text-[#1B2420]">123456</strong>):
             </div>
@@ -298,8 +298,8 @@ export default function LoginPage({ onLogin }) {
                   }}
                   className={`text-left px-2.5 py-1.5 rounded-lg border text-[11.5px] cursor-pointer transition-colors ${
                     username === acc.user
-                      ? 'bg-[#E3EDE7] border-[#275D3E] text-[#1F4E34]'
-                      : 'bg-[#F7F9F8] border-[#DCE3DF] text-[#1B2420] hover:bg-[#EEF3F0]'
+                      ? 'bg-[#E3EFFB] border-[#1D5B9B] text-[#164B82]'
+                      : 'bg-[#F4F8FC] border-[#D4E3F3] text-[#1B2420] hover:bg-[#EEF3F0]'
                   }`}
                 >
                   <div className="font-semibold leading-tight">{acc.label}</div>

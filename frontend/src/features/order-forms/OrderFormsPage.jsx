@@ -94,14 +94,14 @@ export default function OrderFormsPage({ user }) {
   return (
     <div className="flex flex-col h-full bg-transparent">
       {/* Header */}
-      <div className="h-14 px-4 sm:px-6 border-b border-[#E2E7E4] flex items-center justify-between gap-2 bg-white/95 backdrop-blur-xs shrink-0">
+      <div className="h-14 px-4 sm:px-6 border-b border-[#DCE6F2] flex items-center justify-between gap-2 bg-white/95 backdrop-blur-xs shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <FileText className="w-5 h-5 text-[#1F4E34] shrink-0" />
+          <FileText className="w-5 h-5 text-[#164B82] shrink-0" />
           <h2 className="text-[16px] sm:text-[18px] font-bold text-[#1B2420] truncate">
             Biểu mẫu Lệnh điều xe
           </h2>
         </div>
-        <span className="text-[12px] font-semibold text-[#1D4E35] bg-[#EEF5F1] border border-[#D4E6DC] px-2.5 py-1 rounded-full shrink-0">
+        <span className="text-[12px] font-semibold text-[#164B82] bg-[#EAF2FB] border border-[#C2D8EE] px-2.5 py-1 rounded-full shrink-0">
           {filtered.length} biểu mẫu
         </span>
       </div>
@@ -109,7 +109,7 @@ export default function OrderFormsPage({ user }) {
       {/* Main Responsive Split: Danh sách chọn lệnh + Bản xem biểu mẫu chuẩn 1:1 */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
         {/* Cột chọn lệnh (trên điện thoại hiện gọn ở trên, cuộn ngang hoặc chọn nhanh) */}
-        <div className="lg:w-[340px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#E2E7E4] bg-white/95 flex flex-col max-h-[38vh] lg:max-h-none">
+        <div className="lg:w-[340px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#DCE6F2] bg-white/95 flex flex-col max-h-[38vh] lg:max-h-none">
           <div className="p-3 border-b border-[#EDF1EE]">
             <div className="relative">
               <Search className="w-4 h-4 text-[#76827B] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -118,7 +118,7 @@ export default function OrderFormsPage({ user }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Tìm số lệnh, biển số, đơn vị..."
-                className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#D4DCD7] bg-white text-[13px] focus:outline-none focus:border-[#2E6B4E]"
+                className="w-full h-9 pl-9 pr-3 rounded-xl border border-[#D4DCD7] bg-white text-[13px] focus:outline-none focus:border-[#1D5B9B]"
               />
             </div>
           </div>
@@ -140,12 +140,12 @@ export default function OrderFormsPage({ user }) {
                     onClick={() => setSelectedId(d.key)}
                     className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#EEF5F1] border-[#2E6B4E]'
-                        : 'bg-white border-[#E2E7E4] hover:bg-[#F7FAF8]'
+                        ? 'bg-[#EAF2FB] border-[#1D5B9B]'
+                        : 'bg-white border-[#DCE6F2] hover:bg-[#F7FAF8]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[14px] font-bold text-[#1D4E35] truncate">{d.code}</span>
+                      <span className="text-[14px] font-bold text-[#164B82] truncate">{d.code}</span>
                       <StatusText status={d.status} />
                     </div>
                     <div className="text-[12.5px] font-medium text-[#1B2420] mt-1 line-clamp-1">

@@ -152,23 +152,23 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
   return (
     <div className="flex flex-col h-full bg-transparent">
       {/* Header gọn gàng, nền trắng */}
-      <div className="h-14 px-4 sm:px-6 border-b border-[#E4EAE6] flex items-center justify-between gap-2 bg-white/95 backdrop-blur-xs shrink-0">
+      <div className="h-14 px-4 sm:px-6 border-b border-[#DCE6F2] flex items-center justify-between gap-2 bg-white/95 backdrop-blur-xs shrink-0">
         <h2 className="text-[17px] sm:text-[18px] font-bold text-[#1B2420] truncate">Chuyến đi của tôi</h2>
         {vehicles.length > 0 && (
-          <span className="text-[12.5px] font-semibold text-[#1D4E35] bg-[#EEF5F1] border border-[#D4E6DC] px-3 py-1 rounded-full shrink-0">
+          <span className="text-[12.5px] font-semibold text-[#164B82] bg-[#EAF2FB] border border-[#C2D8EE] px-3 py-1 rounded-full shrink-0">
             {vehicles.map((v) => v.bien_kiem_soat).join(', ')}
           </span>
         )}
       </div>
 
       {/* Thanh 2 Tab sạch sẽ */}
-      <div className="px-4 sm:px-6 bg-white border-b border-[#E4EAE6] flex items-center gap-6 shrink-0">
+      <div className="px-4 sm:px-6 bg-white border-b border-[#DCE6F2] flex items-center gap-6 shrink-0">
         <button
           type="button"
           onClick={() => setActiveTab('orders')}
           className={`py-3 text-[14px] border-b-2 transition-colors cursor-pointer ${
             activeTab === 'orders'
-              ? 'border-[#2E6B4E] text-[#1D4E35] font-semibold'
+              ? 'border-[#1D5B9B] text-[#164B82] font-semibold'
               : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
           }`}
         >
@@ -179,7 +179,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
           onClick={() => setActiveTab('fuel')}
           className={`py-3 text-[14px] border-b-2 transition-colors cursor-pointer ${
             activeTab === 'fuel'
-              ? 'border-[#2E6B4E] text-[#1D4E35] font-semibold'
+              ? 'border-[#1D5B9B] text-[#164B82] font-semibold'
               : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
           }`}
         >
@@ -189,7 +189,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
 
       <div className="p-4 sm:p-6 max-w-3xl w-full space-y-4 overflow-y-auto">
         {msg && (
-          <div className="bg-[#EEF5F1] border border-[#C6DFD1] text-[#265840] px-4 py-2.5 rounded-lg text-[13px]">
+          <div className="bg-[#EAF2FB] border border-[#B8D2EC] text-[#1D5B9B] px-4 py-2.5 rounded-lg text-[13px]">
             {msg}
           </div>
         )}
@@ -236,16 +236,16 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
           <>
             <div className="space-y-3">
               {orders.length === 0 ? (
-                <div className="bg-white border border-[#E2E7E4] rounded-xl p-6 text-center text-[13px] text-[#5E6B64]">
+                <div className="bg-white border border-[#DCE6F2] rounded-xl p-6 text-center text-[13px] text-[#5E6B64]">
                   Hiện chưa có Lệnh điều xe nào được phân công cho bạn.
                 </div>
               ) : (
                 orders.map((o) => (
                   <div key={o.ma_lenh} className="bg-white border border-[#D8E2DC] rounded-2xl overflow-hidden shadow-xs">
-                    <div className="px-4 sm:px-5 py-3 bg-[#F4F9F6] border-b border-[#E3ECE7] flex items-center justify-between gap-2">
+                    <div className="px-4 sm:px-5 py-3 bg-[#F4F8FC] border-b border-[#E3ECE7] flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <strong className="text-[15px] font-bold text-[#1D4E35] truncate">{o.so_lenh}</strong>
-                        <span className="text-[12.5px] font-semibold text-[#265840] bg-white border border-[#CFE0D6] px-2.5 py-0.5 rounded-full shrink-0">
+                        <strong className="text-[15px] font-bold text-[#164B82] truncate">{o.so_lenh}</strong>
+                        <span className="text-[12.5px] font-semibold text-[#1D5B9B] bg-white border border-[#C2D8EE] px-2.5 py-0.5 rounded-full shrink-0">
                           {o.bien_kiem_soat}
                         </span>
                       </div>
@@ -259,19 +259,19 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
 
                       {/* Khối thông số khoa học, chia ô rõ ràng dễ đọc trên điện thoại */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="bg-[#F8FAF9] border border-[#E6ECE8] rounded-xl px-3.5 py-2.5">
+                        <div className="bg-[#F7FAFD] border border-[#E2EBF4] rounded-xl px-3.5 py-2.5">
                           <div className="text-[11px] font-medium text-[#5E6B64]">Khung giờ thực hiện</div>
                           <div className="text-[14px] font-semibold text-[#1B2420] mt-0.5">
                             {o.khung_gio_bat_dau} → {o.khung_gio_ket_thuc}
                           </div>
                         </div>
-                        <div className="bg-[#F8FAF9] border border-[#E6ECE8] rounded-xl px-3.5 py-2.5">
+                        <div className="bg-[#F7FAFD] border border-[#E2EBF4] rounded-xl px-3.5 py-2.5">
                           <div className="text-[11px] font-medium text-[#5E6B64]">Quãng đường GPS ghi nhận</div>
-                          <div className="text-[14px] font-bold text-[#1D4E35] mt-0.5">
+                          <div className="text-[14px] font-bold text-[#164B82] mt-0.5">
                             {o.tong_km_gps} km
                           </div>
                         </div>
-                        <div className="sm:col-span-2 bg-[#F8FAF9] border border-[#E6ECE8] rounded-xl px-3.5 py-2.5">
+                        <div className="sm:col-span-2 bg-[#F7FAFD] border border-[#E2EBF4] rounded-xl px-3.5 py-2.5">
                           <div className="text-[11px] font-medium text-[#5E6B64]">Lộ trình công tác</div>
                           <div className="text-[14px] font-medium text-[#1B2420] mt-0.5 leading-snug">
                             {o.lo_trinh_di}
@@ -287,7 +287,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                           {o.so_dien_thoai_lien_he && (
                             <a
                               href={`tel:${String(o.so_dien_thoai_lien_he).replace(/[^0-9+]/g, '')}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEF5F1] border border-[#D4E6DC] text-[#1D4E35] text-[13px] font-semibold hover:bg-[#E0EFE6]"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAF2FB] border border-[#C2D8EE] text-[#164B82] text-[13px] font-semibold hover:bg-[#E0EFE6]"
                             >
                               <Phone className="w-3.5 h-3.5" />
                               <span>{o.so_dien_thoai_lien_he}</span>
@@ -301,7 +301,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                         <button
                           type="button"
                           onClick={() => printVehicleOrderForm(o, o)}
-                          className="h-9 px-3 rounded-xl border border-[#CFE0D6] bg-[#F6FAF7] hover:bg-[#E8F2EC] text-[#1D4E35] text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          className="h-9 px-3 rounded-xl border border-[#C2D8EE] bg-[#F4F8FC] hover:bg-[#E3EFFB] text-[#164B82] text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Printer className="w-3.5 h-3.5" />
                           <span>Biểu mẫu Lệnh</span>
@@ -309,7 +309,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                         <button
                           type="button"
                           onClick={() => downloadVehicleOrderWord(o, o)}
-                          className="h-9 px-3 rounded-xl border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                          className="h-9 px-3 rounded-xl border border-[#D4DCD7] bg-white hover:bg-[#F4F8FC] text-[#1B2420] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <FileDown className="w-3.5 h-3.5" />
                           <span>Tải Word</span>
@@ -317,7 +317,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                       </div>
 
                       {o.trang_thai === 'HOAN_THANH' && (o.km_hn || o.km_v1 || o.km_v2 || o.km_v3) ? (
-                        <div className="text-[12px] text-[#265840] bg-[#F4F8F5] border border-[#DCE6E0] rounded-lg px-3 py-1.5">
+                        <div className="text-[12px] text-[#1D5B9B] bg-[#F4F8FC] border border-[#DCE6E0] rounded-lg px-3 py-1.5">
                           Phân bổ km đã chốt: HN: <strong>{o.km_hn}</strong> · V1: <strong>{o.km_v1}</strong> · V2:{' '}
                           <strong>{o.km_v2}</strong> · V3: <strong>{o.km_v3}</strong> km
                         </div>
@@ -333,7 +333,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                                 placeholder="Km HN"
                                 value={kmSplit.kmHn}
                                 onChange={(e) => setKmSplit({ ...kmSplit, kmHn: e.target.value })}
-                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#1D5B9B]"
                               />
                               <input
                                 type="number"
@@ -341,7 +341,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                                 placeholder="Km V1"
                                 value={kmSplit.kmV1}
                                 onChange={(e) => setKmSplit({ ...kmSplit, kmV1: e.target.value })}
-                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#1D5B9B]"
                               />
                               <input
                                 type="number"
@@ -349,7 +349,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                                 placeholder="Km V2"
                                 value={kmSplit.kmV2}
                                 onChange={(e) => setKmSplit({ ...kmSplit, kmV2: e.target.value })}
-                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#1D5B9B]"
                               />
                               <input
                                 type="number"
@@ -357,7 +357,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                                 placeholder="Km V3"
                                 value={kmSplit.kmV3}
                                 onChange={(e) => setKmSplit({ ...kmSplit, kmV3: e.target.value })}
-                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                                className="h-9 px-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#1D5B9B]"
                               />
                             </div>
                           )}
@@ -368,21 +368,21 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                               placeholder={o.trang_thai === 'DANG_THUC_HIEN' ? 'Nhập ODO cuối' : 'Nhập ODO đầu (tùy chọn)'}
                               value={odoInput}
                               onChange={(e) => setOdoInput(e.target.value)}
-                              className="h-10 px-3.5 rounded-xl border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] w-full sm:w-52 focus:outline-none focus:border-[#2E6B4E]"
+                              className="h-10 px-3.5 rounded-xl border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] w-full sm:w-52 focus:outline-none focus:border-[#1D5B9B]"
                             />
                             {!o.da_nhan_thong_bao && (
                               <button
                                 onClick={() => doOrderAction(o.ma_lenh, 'ACK')}
-                                className="h-10 px-4 rounded-xl border border-[#CFE0D6] bg-white hover:bg-[#F7F9F8] text-[#1D4E35] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                                className="h-10 px-4 rounded-xl border border-[#C2D8EE] bg-white hover:bg-[#F4F8FC] text-[#164B82] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                               >
-                                <CheckCircle2 className="w-4 h-4 text-[#2E6B4E]" />
+                                <CheckCircle2 className="w-4 h-4 text-[#1D5B9B]" />
                                 <span>Xác nhận nhận lệnh</span>
                               </button>
                             )}
                             {o.trang_thai === 'DA_BAN_HANH' && (
                               <button
                                 onClick={() => doOrderAction(o.ma_lenh, 'START')}
-                                className="h-10 px-5 rounded-xl bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                                className="h-10 px-5 rounded-xl bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[14px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                               >
                                 <Play className="w-4 h-4" />
                                 <span>Bắt đầu chuyến</span>
@@ -412,7 +412,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                 className={`rounded-xl border p-3.5 transition-colors ${
                   myVehicle.che_do_ky_thuat
                     ? 'bg-[#FFFDF7] border-[#E5D3A8]'
-                    : 'bg-white border-[#DFE6E2]'
+                    : 'bg-white border-[#D4E3F3]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -440,7 +440,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                     <button
                       type="button"
                       onClick={() => setTechDrawerOpen((v) => !v)}
-                      className="h-8 px-3 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[#2C3E35] text-[12px] font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                      className="h-8 px-3 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F4F8FC] text-[#2C3E35] text-[12px] font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer"
                     >
                       <span>Việc kỹ thuật</span>
                       {techDrawerOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -455,7 +455,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                         key={m.id}
                         type="button"
                         onClick={() => toggleTechMode(myVehicle.ma_xe, m.id)}
-                        className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#EEF5F1] hover:border-[#2E6B4E] text-[#1B2420] text-[12.5px] font-medium cursor-pointer"
+                        className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#EAF2FB] hover:border-[#1D5B9B] text-[#1B2420] text-[12.5px] font-medium cursor-pointer"
                       >
                         {m.label}
                       </button>
@@ -469,10 +469,10 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
 
         {/* TAB 2: HÓA ĐƠN ĐỔ XĂNG (nền trắng sạch, tự chấm tiền, ảnh đính kèm) */}
         {activeTab === 'fuel' && (
-          <form onSubmit={submitFuel} className="bg-white border border-[#DFE6E2] rounded-xl p-5 space-y-4">
+          <form onSubmit={submitFuel} className="bg-white border border-[#D4E3F3] rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[14.5px] font-semibold text-[#1B2420]">
-                <Fuel className="w-4 h-4 text-[#2E6B4E]" />
+                <Fuel className="w-4 h-4 text-[#1D5B9B]" />
                 <span>Hóa đơn đổ xăng</span>
               </div>
               {vehicles.length > 1 ? (
@@ -489,7 +489,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                 </select>
               ) : (
                 myVehicle && (
-                  <span className="text-[12px] font-mono font-semibold text-[#265840] bg-[#EEF5F1] px-2.5 py-0.5 rounded">
+                  <span className="text-[12px] font-mono font-semibold text-[#1D5B9B] bg-[#EAF2FB] px-2.5 py-0.5 rounded">
                     {myVehicle.bien_kiem_soat}
                   </span>
                 )
@@ -507,7 +507,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                   placeholder="VD: 35"
                   value={fuelForm.soLit}
                   onChange={(e) => setFuelForm({ ...fuelForm, soLit: e.target.value })}
-                  className="w-full h-10 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] focus:outline-none focus:border-[#2E6B4E]"
+                  className="w-full h-10 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] focus:outline-none focus:border-[#1D5B9B]"
                 />
               </div>
               <div>
@@ -520,7 +520,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                     placeholder="VD: 782.250"
                     value={fuelForm.thanhTien}
                     onChange={(e) => setFuelForm({ ...fuelForm, thanhTien: formatVndInput(e.target.value) })}
-                    className="w-full h-10 pl-3 pr-12 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] font-medium tabular-nums focus:outline-none focus:border-[#2E6B4E]"
+                    className="w-full h-10 pl-3 pr-12 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[13.5px] font-medium tabular-nums focus:outline-none focus:border-[#1D5B9B]"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-[#76827B] pointer-events-none">
                     VNĐ
@@ -531,7 +531,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
 
             <div>
               <label className="block text-[12.5px] text-[#5E6B64] mb-1">Ảnh hóa đơn xăng dầu</label>
-              <label className="w-full h-10 px-3.5 rounded-lg border border-dashed border-[#B7CEC1] bg-white hover:bg-[#F6FAF7] text-[13px] text-[#265840] font-medium flex items-center justify-center gap-2 cursor-pointer truncate">
+              <label className="w-full h-10 px-3.5 rounded-lg border border-dashed border-[#B7CEC1] bg-white hover:bg-[#F4F8FC] text-[13px] text-[#1D5B9B] font-medium flex items-center justify-center gap-2 cursor-pointer truncate">
                 <Camera className="w-4 h-4 shrink-0" />
                 <span className="truncate">{fuelForm.anhHoaDon || 'Chụp hoặc chọn ảnh hóa đơn'}</span>
                 <input
@@ -557,7 +557,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
                 <img
                   src={fuelForm.previewUrl}
                   alt="Xem trước hóa đơn"
-                  className="h-24 w-auto rounded-lg border border-[#DCE3DF] object-contain bg-white"
+                  className="h-24 w-auto rounded-lg border border-[#D4E3F3] object-contain bg-white"
                 />
                 <div className="text-[12px] text-[#5E6B64] truncate">{fuelForm.anhHoaDon}</div>
               </div>
@@ -566,7 +566,7 @@ export default function DriverPage({ initialTab, onOrdersChanged }) {
             <div className="flex justify-end pt-1">
               <button
                 type="submit"
-                className="h-10 px-5 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[13.5px] font-medium cursor-pointer"
+                className="h-10 px-5 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13.5px] font-medium cursor-pointer"
               >
                 Lưu &amp; Gửi về Kế toán
               </button>

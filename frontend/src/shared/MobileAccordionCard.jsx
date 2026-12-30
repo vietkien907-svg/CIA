@@ -19,7 +19,7 @@ export function MobileAccordionCard({
   return (
     <div
       className={`bg-white border rounded-2xl overflow-hidden shadow-2xs transition-colors ${
-        open ? 'border-[#2E6B4E]' : 'border-[#DCE5DF]'
+        open ? 'border-[#1D5B9B]' : 'border-[#D4E3F3]'
       }`}
     >
       <button
@@ -29,12 +29,12 @@ export function MobileAccordionCard({
           if (onHeaderExtraClick) onHeaderExtraClick();
         }}
         className={`w-full px-3.5 py-3 text-left flex items-center justify-between gap-2 cursor-pointer ${
-          open ? 'bg-[#F4F9F6]' : 'bg-white'
+          open ? 'bg-[#F4F8FC]' : 'bg-white'
         }`}
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-center flex-wrap gap-2">
-            <span className="text-[15px] font-bold text-[#1D4E35] leading-snug">{title}</span>
+            <span className="text-[15px] font-bold text-[#164B82] leading-snug">{title}</span>
             {badge && <span className="shrink-0">{badge}</span>}
           </div>
           {subtitle && (
@@ -43,25 +43,25 @@ export function MobileAccordionCard({
         </div>
         <ChevronDown
           className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-            open ? 'rotate-180 text-[#1D4E35]' : 'text-[#5E6B64]'
+            open ? 'rotate-180 text-[#164B82]' : 'text-[#5E6B64]'
           }`}
         />
       </button>
 
       {open && (
-        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[#E6EEE9] space-y-2.5">
+        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[#E2EBF4] space-y-2.5">
           <div className="grid grid-cols-2 gap-2 text-[12.5px]">
             {fields.map((f, idx) => (
               <div
                 key={idx}
-                className={`bg-[#F8FAF9] border border-[#E6ECE8] rounded-xl p-2.5 ${
+                className={`bg-[#F7FAFD] border border-[#E2EBF4] rounded-xl p-2.5 ${
                   f.span2 ? 'col-span-2' : ''
                 }`}
               >
                 <div className="text-[10.5px] font-medium text-[#5E6B64]">{f.label}</div>
                 <div
                   className={`mt-0.5 leading-snug break-words ${
-                    f.highlight ? 'font-bold text-[#1D4E35]' : 'font-semibold text-[#1B2420]'
+                    f.highlight ? 'font-bold text-[#164B82]' : 'font-semibold text-[#1B2420]'
                   }`}
                 >
                   {f.value ?? '—'}
@@ -81,7 +81,7 @@ export function MobileAccordionCard({
  */
 export function StickyTableHint({ colName = 'cột đầu' }) {
   return (
-    <div className="md:hidden mb-2 text-[11.5px] text-[#265840] bg-[#EEF5F1] border border-[#D4E6DC] rounded-xl px-3 py-2 flex items-center justify-between">
+    <div className="md:hidden mb-2 text-[11.5px] text-[#1D5B9B] bg-[#EAF2FB] border border-[#C2D8EE] rounded-xl px-3 py-2 flex items-center justify-between">
       <span>
         Cột <strong>{colName}</strong> đứng yên — vuốt ngang để xem đủ các cột
       </span>

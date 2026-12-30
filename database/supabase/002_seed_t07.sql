@@ -1,9 +1,9 @@
 -- ============================================================================
 -- Pha 1: Du lieu khoi tao chuan Hoc vien KT&CN An ninh (T07)
--- 25 don vi, 10 vai tro, 11 tai khoan mau (MK: 123456), 16 xe, 4 lai xe
+-- 26 don vi, 10 vai tro, 11 tai khoan mau (MK: 123456), 16 xe, 4 lai xe
 -- ============================================================================
 
--- 1. 25 DON VI
+-- 1. 26 DON VI
 INSERT INTO don_vi (ma_ky_hieu, nhom, ten_don_vi, so_dien_thoai, ghi_chu) VALUES
   ('BGD',     'Lãnh đạo',                         'Ban Giám đốc Học viện', '0222.388.1000', 'Cấp lãnh đạo Học viện'),
   ('VP_HV',   'Văn phòng & Các Phòng chức năng',  'Văn phòng Học viện', '0222.388.1000', 'Văn phòng Học viện'),
@@ -15,17 +15,18 @@ INSERT INTO don_vi (ma_ky_hieu, nhom, ten_don_vi, so_dien_thoai, ghi_chu) VALUES
   ('P6',      'Văn phòng & Các Phòng chức năng',  'Phòng 6 (Phòng Khảo thí & ĐBCLĐT)', '0222.388.1006', 'Phòng chức năng'),
   ('P7',      'Văn phòng & Các Phòng chức năng',  'Phòng 7 (Phòng Hậu cần)', '0222.388.1007', 'Quản lý phương tiện & điều phối'),
   ('P8',      'Văn phòng & Các Phòng chức năng',  'Phòng 8 (Phòng Tài chính)', '0222.388.1008', 'Tài chính & kế toán'),
-  ('KCNTT',   'Các Khoa giảng dạy (11 Khoa)',     'Khoa 1 (Khoa Công nghệ thông tin)', '0222.388.1012', 'Đơn vị giảng dạy'),
-  ('PDTVT',   'Các Khoa giảng dạy (11 Khoa)',     'Khoa 2 (Khoa Điện tử Viễn thông)', '0222.388.1015', 'Đơn vị giảng dạy'),
-  ('K3',      'Các Khoa giảng dạy (11 Khoa)',     'Khoa 3 (Khoa Kỹ thuật điện tử)', '0222.388.1033', 'Đơn vị giảng dạy'),
-  ('K4',      'Các Khoa giảng dạy (11 Khoa)',     'Khoa 4 (Khoa An toàn thông tin)', '0222.388.1034', 'Đơn vị giảng dạy'),
-  ('K5',      'Các Khoa giảng dạy (11 Khoa)',     'Khoa 5 (Khoa Kỹ thuật nghiệp vụ)', '0222.388.1035', 'Đơn vị giảng dạy'),
-  ('K6',      'Các Khoa giảng dạy (11 Khoa)',     'Khoa 6 (Khoa Cơ yếu & Mật mã)', '0222.388.1036', 'Đơn vị giảng dạy'),
-  ('K7',      'Các Khoa giảng dạy (11 Khoa)',     'Khoa 7 (Khoa Khoa học cơ bản)', '0222.388.1037', 'Đơn vị giảng dạy'),
-  ('K8',      'Các Khoa giảng dạy (11 Khoa)',     'Khoa 8 (Khoa Lý luận chính trị)', '0222.388.1038', 'Đơn vị giảng dạy'),
-  ('K9',      'Các Khoa giảng dạy (11 Khoa)',     'Khoa 9 (Khoa Pháp luật)', '0222.388.1039', 'Đơn vị giảng dạy'),
-  ('K10',     'Các Khoa giảng dạy (11 Khoa)',     'Khoa 10 (Khoa Ngoại ngữ - Tin học)', '0222.388.1040', 'Đơn vị giảng dạy'),
-  ('K11',     'Các Khoa giảng dạy (11 Khoa)',     'Khoa 11 (Khoa Quân sự - Võ thuật - TDTT)', '0222.388.1041', 'Đơn vị giảng dạy'),
+  ('KCNTT',   'Các Khoa giảng dạy (12 Khoa)',     'Khoa 1 (Khoa Công nghệ thông tin)', '0222.388.1012', 'Đơn vị giảng dạy'),
+  ('PDTVT',   'Các Khoa giảng dạy (12 Khoa)',     'Khoa 2 (Khoa Điện tử Viễn thông)', '0222.388.1015', 'Đơn vị giảng dạy'),
+  ('K3',      'Các Khoa giảng dạy (12 Khoa)',     'Khoa 3 (Khoa Kỹ thuật điện tử)', '0222.388.1033', 'Đơn vị giảng dạy'),
+  ('K4',      'Các Khoa giảng dạy (12 Khoa)',     'Khoa 4 (Khoa An toàn thông tin)', '0222.388.1034', 'Đơn vị giảng dạy'),
+  ('K5',      'Các Khoa giảng dạy (12 Khoa)',     'Khoa 5 (Khoa Kỹ thuật nghiệp vụ)', '0222.388.1035', 'Đơn vị giảng dạy'),
+  ('K6',      'Các Khoa giảng dạy (12 Khoa)',     'Khoa 6 (Khoa Cơ yếu & Mật mã)', '0222.388.1036', 'Đơn vị giảng dạy'),
+  ('K7',      'Các Khoa giảng dạy (12 Khoa)',     'Khoa 7 (Khoa Khoa học cơ bản)', '0222.388.1037', 'Đơn vị giảng dạy'),
+  ('K8',      'Các Khoa giảng dạy (12 Khoa)',     'Khoa 8 (Khoa Lý luận chính trị)', '0222.388.1038', 'Đơn vị giảng dạy'),
+  ('K9',      'Các Khoa giảng dạy (12 Khoa)',     'Khoa 9 (Khoa Pháp luật)', '0222.388.1039', 'Đơn vị giảng dạy'),
+  ('K10',     'Các Khoa giảng dạy (12 Khoa)',     'Khoa 10 (Khoa Ngoại ngữ - Tin học)', '0222.388.1040', 'Đơn vị giảng dạy'),
+  ('K11',     'Các Khoa giảng dạy (12 Khoa)',     'Khoa 11 (Khoa Quân sự - Võ thuật - TDTT)', '0222.388.1041', 'Đơn vị giảng dạy'),
+  ('K12',     'Các Khoa giảng dạy (12 Khoa)',     'Khoa 12 (Khoa Tác chiến không gian mạng)', '0222.388.1042', 'Đơn vị giảng dạy'),
   ('TT_GDNN', 'Các Trung tâm (02 Trung tâm)',     'Trung tâm Giáo dục nghề nghiệp, đào tạo lái xe, ngoại ngữ, tin học', '0222.388.1051', 'Đơn vị sự nghiệp công lập'),
   ('TT_NCUD', 'Các Trung tâm (02 Trung tâm)',     'Trung tâm Nghiên cứu, ứng dụng khoa học kỹ thuật và chuyển giao công nghệ', '0222.388.1052', 'Đơn vị sự nghiệp công lập'),
   ('DOAN_TN', 'Tổ chức Chính trị - Xã hội',       'Đoàn Thanh niên Cộng sản Hồ Chí Minh', '0222.388.1062', 'Tổ chức CT-XH'),

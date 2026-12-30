@@ -65,18 +65,19 @@ function createInitialDb() {
     { ma_don_vi: 10, ma_ky_hieu: 'P6', nhom: 'Văn phòng & Các Phòng chức năng', ten_don_vi: 'Phòng 6 (Phòng Khảo thí & ĐBCLĐT)', so_dien_thoai: '0222.388.1006', ghi_chu: 'Phòng, đơn vị chức năng' },
     { ma_don_vi: 2, ma_ky_hieu: 'P7', nhom: 'Văn phòng & Các Phòng chức năng', ten_don_vi: 'Phòng 7 (Phòng Hậu cần)', so_dien_thoai: '0222.388.1007', ghi_chu: 'Quản lý phương tiện & điều phối' },
     { ma_don_vi: 11, ma_ky_hieu: 'P8', nhom: 'Văn phòng & Các Phòng chức năng', ten_don_vi: 'Phòng 8 (Phòng Tài chính)', so_dien_thoai: '0222.388.1008', ghi_chu: 'Phòng, đơn vị chức năng' },
-    // 11 Khoa giảng dạy (Khoa 1 -> Khoa 11)
-    { ma_don_vi: 3, ma_ky_hieu: 'KCNTT', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 1 (Khoa Công nghệ thông tin)', so_dien_thoai: '0222.388.1012', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 4, ma_ky_hieu: 'PDTVT', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 2 (Khoa Điện tử Viễn thông)', so_dien_thoai: '0222.388.1015', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 12, ma_ky_hieu: 'K3', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 3 (Khoa Kỹ thuật điện tử)', so_dien_thoai: '0222.388.1033', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 13, ma_ky_hieu: 'K4', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 4 (Khoa An toàn thông tin)', so_dien_thoai: '0222.388.1034', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 14, ma_ky_hieu: 'K5', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 5 (Khoa Kỹ thuật nghiệp vụ)', so_dien_thoai: '0222.388.1035', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 15, ma_ky_hieu: 'K6', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 6 (Khoa Cơ yếu & Mật mã)', so_dien_thoai: '0222.388.1036', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 16, ma_ky_hieu: 'K7', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 7 (Khoa Khoa học cơ bản)', so_dien_thoai: '0222.388.1037', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 17, ma_ky_hieu: 'K8', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 8 (Khoa Lý luận chính trị)', so_dien_thoai: '0222.388.1038', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 18, ma_ky_hieu: 'K9', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 9 (Khoa Pháp luật)', so_dien_thoai: '0222.388.1039', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 19, ma_ky_hieu: 'K10', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 10 (Khoa Ngoại ngữ - Tin học)', so_dien_thoai: '0222.388.1040', ghi_chu: 'Đơn vị giảng dạy' },
-    { ma_don_vi: 20, ma_ky_hieu: 'K11', nhom: 'Các Khoa giảng dạy (11 Khoa)', ten_don_vi: 'Khoa 11 (Khoa Quân sự - Võ thuật - TDTT)', so_dien_thoai: '0222.388.1041', ghi_chu: 'Đơn vị giảng dạy' },
+    // 12 Khoa giảng dạy (Khoa 1 -> Khoa 12)
+    { ma_don_vi: 3, ma_ky_hieu: 'KCNTT', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 1 (Khoa Công nghệ thông tin)', so_dien_thoai: '0222.388.1012', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 4, ma_ky_hieu: 'PDTVT', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 2 (Khoa Điện tử Viễn thông)', so_dien_thoai: '0222.388.1015', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 12, ma_ky_hieu: 'K3', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 3 (Khoa Kỹ thuật điện tử)', so_dien_thoai: '0222.388.1033', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 13, ma_ky_hieu: 'K4', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 4 (Khoa An toàn thông tin)', so_dien_thoai: '0222.388.1034', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 14, ma_ky_hieu: 'K5', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 5 (Khoa Kỹ thuật nghiệp vụ)', so_dien_thoai: '0222.388.1035', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 15, ma_ky_hieu: 'K6', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 6 (Khoa Cơ yếu & Mật mã)', so_dien_thoai: '0222.388.1036', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 16, ma_ky_hieu: 'K7', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 7 (Khoa Khoa học cơ bản)', so_dien_thoai: '0222.388.1037', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 17, ma_ky_hieu: 'K8', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 8 (Khoa Lý luận chính trị)', so_dien_thoai: '0222.388.1038', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 18, ma_ky_hieu: 'K9', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 9 (Khoa Pháp luật)', so_dien_thoai: '0222.388.1039', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 19, ma_ky_hieu: 'K10', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 10 (Khoa Ngoại ngữ - Tin học)', so_dien_thoai: '0222.388.1040', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 20, ma_ky_hieu: 'K11', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 11 (Khoa Quân sự - Võ thuật - TDTT)', so_dien_thoai: '0222.388.1041', ghi_chu: 'Đơn vị giảng dạy' },
+    { ma_don_vi: 26, ma_ky_hieu: 'K12', nhom: 'Các Khoa giảng dạy (12 Khoa)', ten_don_vi: 'Khoa 12 (Khoa Tác chiến không gian mạng)', so_dien_thoai: '0222.388.1042', ghi_chu: 'Đơn vị giảng dạy' },
     // 02 Trung tâm
     { ma_don_vi: 21, ma_ky_hieu: 'TT_GDNN', nhom: 'Các Trung tâm (02 Trung tâm)', ten_don_vi: 'Trung tâm Giáo dục nghề nghiệp, đào tạo lái xe, ngoại ngữ, tin học', so_dien_thoai: '0222.388.1051', ghi_chu: 'Tổ chức KHCN, đơn vị sự nghiệp công lập' },
     { ma_don_vi: 22, ma_ky_hieu: 'TT_NCUD', nhom: 'Các Trung tâm (02 Trung tâm)', ten_don_vi: 'Trung tâm Nghiên cứu, ứng dụng khoa học kỹ thuật và chuyển giao công nghệ', so_dien_thoai: '0222.388.1052', ghi_chu: 'Tổ chức KHCN, đơn vị sự nghiệp công lập' },
@@ -201,7 +202,32 @@ function createInitialDb() {
 function loadDb() {
   try {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const db = JSON.parse(raw);
+      // Tự động bổ sung Khoa 12 (Khoa Tác chiến không gian mạng) cho các trình duyệt đã lưu cache cũ
+      if (Array.isArray(db.units)) {
+        let migrated = false;
+        db.units.forEach((u) => {
+          if (u.nhom === 'Các Khoa giảng dạy (11 Khoa)') {
+            u.nhom = 'Các Khoa giảng dạy (12 Khoa)';
+            migrated = true;
+          }
+        });
+        if (!db.units.some((u) => u.ma_ky_hieu === 'K12')) {
+          db.units.push({
+            ma_don_vi: 26,
+            ma_ky_hieu: 'K12',
+            nhom: 'Các Khoa giảng dạy (12 Khoa)',
+            ten_don_vi: 'Khoa 12 (Khoa Tác chiến không gian mạng)',
+            so_dien_thoai: '0222.388.1042',
+            ghi_chu: 'Đơn vị giảng dạy',
+          });
+          migrated = true;
+        }
+        if (migrated) saveDb(db);
+      }
+      return db;
+    }
   } catch {
     // ignore
   }

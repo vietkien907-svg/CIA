@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, ShieldCheck, Check, Lock, Unlock, Cpu, Search } from 'lucide-react';
+import { Plus, ShieldCheck, Check, Lock, Unlock, Cpu, Search, Image as ImageIcon, Trash2 } from 'lucide-react';
 import { apiFetch } from '../../shared/api';
 import { MobileAccordionCard } from '../../shared/MobileAccordionCard';
+import {
+  loadCampusBgConfig,
+  saveCampusBgConfig,
+  getAllCampusBackgrounds,
+} from '../../shared/campusBackground';
 
 const RULES_STORAGE_KEY = 'fleet_regulations_v2';
 
@@ -38,6 +43,33 @@ export default function SettingsPage({ initialTab }) {
     if (initialTab) setTab(initialTab);
   }, [initialTab]);
   const [rules, setRules] = useState(() => loadRules());
+  const [bgCfg, setBgCfg] = useState(() => loadCampusBgConfig());
+
+  function updateBgCfg(patch) {
+    const next = { ...bgCfg, ...patch };
+    setBgCfg(next);
+    saveCampusBgConfig(next);
+  }
+
+  function handleUploadCampusBg(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const nextList = [
+        ...(bgCfg.customImages || []),
+        { id: `custom-${Date.now()}`, label: file.name, url: String(reader.result) },
+      ];
+      updateBgCfg({ customImages: nextList });
+      setMsg(`Đã thêm ảnh nền "${file.name}" vào thư viện tự động chuyển đổi.`);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  }
+
+  function removeCustomBg(id) {
+    updateBgCfg({ customImages: (bgCfg.customImages || []).filter((x) => x.id !== id) });
+  }
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [units, setUnits] = useState([]);
@@ -179,12 +211,12 @@ export default function SettingsPage({ initialTab }) {
 
   return (
     <div className="flex flex-col h-full bg-transparent">
-      <div className="h-14 px-6 border-b border-[#E4EAE6] flex items-center justify-between bg-white/92 backdrop-blur-xs shrink-0">
+      <div className="h-14 px-6 border-b border-[#DCE6F2] flex items-center justify-between bg-white/92 backdrop-blur-xs shrink-0">
         <h2 className="text-[18px] font-semibold text-[#1B2420]">Quản trị hệ thống &amp; Bảo mật</h2>
         <span className="text-[12px] text-[#5E6B64]">Cách ly hoàn toàn khỏi dữ liệu bản đồ GPS</span>
       </div>
 
-      <div className="px-6 border-b border-[#E4EAE6] flex gap-6 bg-white shrink-0 overflow-x-auto">
+      <div className="px-6 border-b border-[#DCE6F2] flex gap-6 bg-white shrink-0 overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -195,7 +227,7 @@ export default function SettingsPage({ initialTab }) {
             }}
             className={`py-3 text-[13.5px] border-b-2 whitespace-nowrap cursor-pointer ${
               tab === t.id
-                ? 'border-[#2E6B4E] text-[#2E6B4E] font-semibold'
+                ? 'border-[#1D5B9B] text-[#1D5B9B] font-semibold'
                 : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
             }`}
           >
@@ -205,7 +237,7 @@ export default function SettingsPage({ initialTab }) {
       </div>
 
       <div className="p-6 space-y-4 overflow-y-auto">
-        {msg && <div className="bg-[#EEF5F1] border border-[#C6DFD1] text-[#265840] px-4 py-2.5 rounded-lg text-[13px]">{msg}</div>}
+        {msg && <div className="bg-[#EAF2FB] border border-[#B8D2EC] text-[#1D5B9B] px-4 py-2.5 rounded-lg text-[13px]">{msg}</div>}
         {err && <div className="bg-[#FDF5F4] border border-[#E5B8B1] text-[#B84A39] px-4 py-2.5 rounded-lg text-[13px]">{err}</div>}
 
         {/* TAB 1: Tài khoản & Phân quyền (Rút gọn 4 cột + Thống kê nhanh + Tìm/Lọc) */}
@@ -222,21 +254,21 @@ export default function SettingsPage({ initialTab }) {
           <div className="space-y-4">
             {/* Dải chỉ số gọn 1 hàng */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-3">
+              <div className="bg-white border border-[#D4E3F3] rounded-xl px-4 py-3">
                 <div className="text-[11.5px] text-[#5E6B64]">Tổng tài khoản</div>
                 <div className="text-[18px] font-semibold text-[#1B2420] mt-0.5">{users.length}</div>
               </div>
-              <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-3">
+              <div className="bg-white border border-[#D4E3F3] rounded-xl px-4 py-3">
                 <div className="text-[11.5px] text-[#5E6B64]">Đang hoạt động</div>
-                <div className="text-[18px] font-semibold text-[#2E6B4E] mt-0.5">{activeUsersCount}</div>
+                <div className="text-[18px] font-semibold text-[#1D5B9B] mt-0.5">{activeUsersCount}</div>
               </div>
-              <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-3">
+              <div className="bg-white border border-[#D4E3F3] rounded-xl px-4 py-3">
                 <div className="text-[11.5px] text-[#5E6B64]">Đang bị khóa</div>
                 <div className="text-[18px] font-semibold text-[#B84A39] mt-0.5">{lockedUsersCount}</div>
               </div>
-              <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-3">
+              <div className="bg-white border border-[#D4E3F3] rounded-xl px-4 py-3">
                 <div className="text-[11.5px] text-[#5E6B64]">Chứng chỉ GPS hợp lệ</div>
-                <div className="text-[18px] font-semibold text-[#2E6B4E] mt-0.5">
+                <div className="text-[18px] font-semibold text-[#1D5B9B] mt-0.5">
                   {validCertsCount}/{certs.length}
                 </div>
               </div>
@@ -252,13 +284,13 @@ export default function SettingsPage({ initialTab }) {
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder="Tìm tên, tài khoản, đơn vị..."
-                    className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D4DCD7] bg-white text-[12.5px] text-[#1B2420] focus:outline-none focus:border-[#2E6B4E]"
+                    className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D4DCD7] bg-white text-[12.5px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
                   />
                 </div>
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[12.5px] text-[#1B2420] focus:outline-none focus:border-[#2E6B4E]"
+                  className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[12.5px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
                 >
                   <option value="ALL">Tất cả vai trò ({users.length})</option>
                   {roles.map((r) => (
@@ -270,7 +302,7 @@ export default function SettingsPage({ initialTab }) {
               </div>
               <button
                 onClick={() => setShowAddUser((v) => !v)}
-                className="h-9 px-3.5 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[12.5px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="h-9 px-3.5 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[12.5px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>{showAddUser ? 'Đóng' : 'Thêm tài khoản'}</span>
@@ -278,7 +310,7 @@ export default function SettingsPage({ initialTab }) {
             </div>
 
             {showAddUser && (
-              <form onSubmit={handleAddUser} className="bg-white border border-[#DCE3DF] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-[13px]">
+              <form onSubmit={handleAddUser} className="bg-white border border-[#D4E3F3] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-[13px]">
                 <input required placeholder="Họ và tên *" value={newUser.hoTen} onChange={(e) => setNewUser({ ...newUser, hoTen: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]" />
                 <input required placeholder="Tên đăng nhập *" value={newUser.tenDangNhap} onChange={(e) => setNewUser({ ...newUser, tenDangNhap: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]" />
                 <input placeholder="Chức vụ" value={newUser.chucVu} onChange={(e) => setNewUser({ ...newUser, chucVu: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]" />
@@ -288,7 +320,7 @@ export default function SettingsPage({ initialTab }) {
                 <select value={newUser.maVaiTro} onChange={(e) => setNewUser({ ...newUser, maVaiTro: e.target.value })} className="h-9 px-3 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]">
                   {roles.map((r) => <option key={r.ma_vai_tro} value={r.ma_vai_tro}>{r.ten_vai_tro}</option>)}
                 </select>
-                <button type="submit" className="h-9 px-4 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white font-medium cursor-pointer">
+                <button type="submit" className="h-9 px-4 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] text-white font-medium cursor-pointer">
                   Tạo tài khoản (MK: 123456)
                 </button>
               </form>
@@ -301,7 +333,7 @@ export default function SettingsPage({ initialTab }) {
                   defaultOpen={idx === 0}
                   title={u.ho_ten}
                   badge={
-                    <span className={`text-[12px] font-semibold ${u.trang_thai === 'HOAT_DONG' ? 'text-[#2E6B4E]' : 'text-[#B84A39]'}`}>
+                    <span className={`text-[12px] font-semibold ${u.trang_thai === 'HOAT_DONG' ? 'text-[#1D5B9B]' : 'text-[#B84A39]'}`}>
                       {u.trang_thai === 'HOAT_DONG' ? 'Hoạt động' : 'Đã khóa'}
                     </span>
                   }
@@ -317,7 +349,7 @@ export default function SettingsPage({ initialTab }) {
                       onClick={() => toggleUserStatus(u)}
                       className="h-9 px-3 rounded-xl border border-[#D4DCD7] bg-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      {u.trang_thai === 'HOAT_DONG' ? <Lock className="w-3.5 h-3.5 text-[#B84A39]" /> : <Unlock className="w-3.5 h-3.5 text-[#2E6B4E]" />}
+                      {u.trang_thai === 'HOAT_DONG' ? <Lock className="w-3.5 h-3.5 text-[#B84A39]" /> : <Unlock className="w-3.5 h-3.5 text-[#1D5B9B]" />}
                       <span>{u.trang_thai === 'HOAT_DONG' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}</span>
                     </button>
                   }
@@ -325,10 +357,10 @@ export default function SettingsPage({ initialTab }) {
               ))}
             </div>
 
-            <div className="hidden md:block border border-[#DFE6E2] rounded-xl overflow-hidden bg-white">
+            <div className="hidden md:block border border-[#D4E3F3] rounded-xl overflow-hidden bg-white">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-[#F2F6F4] text-[#2C3E35] font-semibold border-b border-[#DFE6E2]">
+                  <tr className="bg-[#F2F6F4] text-[#2C3E35] font-semibold border-b border-[#D4E3F3]">
                     <th className="py-2.5 px-4">Tài khoản</th>
                     <th className="py-2.5 px-4">Phân quyền</th>
                     <th className="py-2.5 px-4">Trạng thái</th>
@@ -341,7 +373,7 @@ export default function SettingsPage({ initialTab }) {
                       <td className="py-2.5 px-4">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-medium text-[#1B2420]">{u.ho_ten}</span>
-                          <code className="text-[11.5px] px-1.5 py-0.5 rounded bg-[#EEF5F1] text-[#265840] font-semibold">
+                          <code className="text-[11.5px] px-1.5 py-0.5 rounded bg-[#EAF2FB] text-[#1D5B9B] font-semibold">
                             {u.ten_dang_nhap}
                           </code>
                         </div>
@@ -354,12 +386,12 @@ export default function SettingsPage({ initialTab }) {
                       <td className="py-2.5 px-4 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
-                            u.trang_thai === 'HOAT_DONG' ? 'text-[#2E6B4E]' : 'text-[#B84A39]'
+                            u.trang_thai === 'HOAT_DONG' ? 'text-[#1D5B9B]' : 'text-[#B84A39]'
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              u.trang_thai === 'HOAT_DONG' ? 'bg-[#2E6B4E]' : 'bg-[#B84A39]'
+                              u.trang_thai === 'HOAT_DONG' ? 'bg-[#1D5B9B]' : 'bg-[#B84A39]'
                             }`}
                           />
                           {u.trang_thai === 'HOAT_DONG' ? 'Hoạt động' : 'Đã khóa'}
@@ -368,9 +400,9 @@ export default function SettingsPage({ initialTab }) {
                       <td className="py-2.5 px-4 text-right whitespace-nowrap">
                         <button
                           onClick={() => toggleUserStatus(u)}
-                          className="h-8 px-2.5 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                          className="h-8 px-2.5 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F4F8FC] text-[12px] inline-flex items-center gap-1 cursor-pointer"
                         >
-                          {u.trang_thai === 'HOAT_DONG' ? <Lock className="w-3.5 h-3.5 text-[#B84A39]" /> : <Unlock className="w-3.5 h-3.5 text-[#2E6B4E]" />}
+                          {u.trang_thai === 'HOAT_DONG' ? <Lock className="w-3.5 h-3.5 text-[#B84A39]" /> : <Unlock className="w-3.5 h-3.5 text-[#1D5B9B]" />}
                           <span>{u.trang_thai === 'HOAT_DONG' ? 'Khóa' : 'Mở khóa'}</span>
                         </button>
                       </td>
@@ -389,7 +421,7 @@ export default function SettingsPage({ initialTab }) {
             <div className="flex justify-end">
               <button
                 onClick={() => setShowAddUnit((v) => !v)}
-                className="h-9 px-3.5 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3.5 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F4F8FC] text-[#1B2420] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>{showAddUnit ? 'Đóng' : 'Thêm đơn vị'}</span>
@@ -397,20 +429,20 @@ export default function SettingsPage({ initialTab }) {
             </div>
 
             {showAddUnit && (
-              <form onSubmit={handleAddUnit} className="bg-white border border-[#DCE3DF] rounded-lg p-4 grid grid-cols-1 md:grid-cols-4 gap-3 text-[13px]">
+              <form onSubmit={handleAddUnit} className="bg-white border border-[#D4E3F3] rounded-lg p-4 grid grid-cols-1 md:grid-cols-4 gap-3 text-[13px]">
                 <input required placeholder="Tên khoa / phòng / ban *" value={newUnit.tenDonVi} onChange={(e) => setNewUnit({ ...newUnit, tenDonVi: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
                 <input placeholder="Số điện thoại" value={newUnit.soDienThoai} onChange={(e) => setNewUnit({ ...newUnit, soDienThoai: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
                 <input placeholder="Ghi chú" value={newUnit.ghiChu} onChange={(e) => setNewUnit({ ...newUnit, ghiChu: e.target.value })} className="h-9 px-3 rounded-md border border-[#D5DDD9]" />
-                <button type="submit" className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white font-medium cursor-pointer">
+                <button type="submit" className="h-9 px-4 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white font-medium cursor-pointer">
                   Lưu đơn vị
                 </button>
               </form>
             )}
 
-            <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+            <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                  <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                     <th className="py-2.5 px-4">Mã</th>
                     <th className="py-2.5 px-4">Tên đơn vị</th>
                     <th className="py-2.5 px-4">Số điện thoại</th>
@@ -434,10 +466,10 @@ export default function SettingsPage({ initialTab }) {
 
         {/* TAB 3: Chứng chỉ bảo mật thiết bị IoT (A7 - UC10) */}
         {tab === 'iot' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+          <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                   <th className="py-2.5 px-4">Biển kiểm soát · Loại xe</th>
                   <th className="py-2.5 px-4">Thiết bị GPS/GNSS</th>
                   <th className="py-2.5 px-4">Dấu vân tay TLS (SHA-256)</th>
@@ -449,7 +481,7 @@ export default function SettingsPage({ initialTab }) {
                 {certs.map((c) => (
                   <tr key={c.ma_xe} className="hover:bg-[#F9FBFA]">
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-[#1F4E34]">{c.bien_kiem_soat}</div>
+                      <div className="font-semibold text-[#164B82]">{c.bien_kiem_soat}</div>
                       <div className="text-[12px] text-[#5E6B64]">{c.loai_xe}</div>
                     </td>
                     <td className="py-3 px-4 font-mono text-[12.5px] flex items-center gap-1.5">
@@ -474,7 +506,7 @@ export default function SettingsPage({ initialTab }) {
                         className={`h-8 px-3 rounded-md text-[12px] font-medium cursor-pointer ${
                           c.cert_status === 'HIEU_LUC'
                             ? 'border border-[#E5B8B1] text-[#B84A39] hover:bg-[#FDF5F4]'
-                            : 'bg-[#275D3E] hover:bg-[#1E4A31] text-white'
+                            : 'bg-[#1D5B9B] hover:bg-[#164B82] text-white'
                         }`}
                       >
                         {c.cert_status === 'HIEU_LUC' ? 'Thu hồi chứng chỉ' : 'Cấp chứng chỉ'}
@@ -494,7 +526,7 @@ export default function SettingsPage({ initialTab }) {
               <div
                 className={`flex items-center gap-2 px-4 py-3 rounded-lg border text-[13px] ${
                   audit.integrity.valid
-                    ? 'bg-[#F4F8F5] border-[#B7D3C2] text-[#1F4E34]'
+                    ? 'bg-[#F4F8FC] border-[#A8C7E8] text-[#164B82]'
                     : 'bg-[#FDF5F4] border-[#E5B8B1] text-[#B84A39]'
                 }`}
               >
@@ -508,10 +540,10 @@ export default function SettingsPage({ initialTab }) {
               </div>
             )}
 
-            <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+            <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
               <table className="w-full text-left border-collapse text-[12.5px]">
                 <thead>
-                  <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                  <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                     <th className="py-2.5 px-4">#</th>
                     <th className="py-2.5 px-4">Thời gian</th>
                     <th className="py-2.5 px-4">Người thực hiện</th>
@@ -526,7 +558,7 @@ export default function SettingsPage({ initialTab }) {
                       <td className="py-2.5 px-4 whitespace-nowrap text-[#5E6B64]">{l.thoi_gian}</td>
                       <td className="py-2.5 px-4 font-medium">{l.ten_nguoi_dung}</td>
                       <td className="py-2.5 px-4">
-                        <strong className="text-[#1F4E34]">{l.thao_tac}</strong> · {l.doi_tuong}
+                        <strong className="text-[#164B82]">{l.thao_tac}</strong> · {l.doi_tuong}
                         {l.chi_tiet && <div className="text-[11.5px] text-[#5E6B64]">{l.chi_tiet}</div>}
                       </td>
                       <td className="py-2.5 px-4 font-mono text-[11.5px] text-[#5E6B64]">
@@ -543,7 +575,7 @@ export default function SettingsPage({ initialTab }) {
         {/* TAB 5: Quy chế & Định mức */}
         {tab === 'rules' && (
           <form onSubmit={saveRules} className="max-w-[820px] space-y-6">
-            <div className="bg-white border border-[#E2E7E4] rounded-lg p-5 space-y-4">
+            <div className="bg-white border border-[#DCE6F2] rounded-lg p-5 space-y-4">
               <div className="text-[14px] font-semibold text-[#1B2420]">Ngưỡng cảnh báo & Giám sát vận hành</div>
               <div className="divide-y divide-[#EDF1EE] text-[13px]">
                 <div className="py-2.5 flex items-center justify-between gap-4">
@@ -583,10 +615,10 @@ export default function SettingsPage({ initialTab }) {
 
             <div className="space-y-2.5">
               <div className="text-[14px] font-semibold text-[#1B2420]">Bảng định mức tiêu hao nhiên liệu chuẩn</div>
-              <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+              <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
                 <table className="w-full text-left border-collapse text-[13px]">
                   <thead>
-                    <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                    <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                       <th className="py-2.5 px-4">Phân loại phương tiện</th>
                       <th className="py-2.5 px-4">Loại nhiên liệu</th>
                       <th className="py-2.5 px-4 text-right">Định mức (Lít / 100 km)</th>
@@ -598,7 +630,7 @@ export default function SettingsPage({ initialTab }) {
                         <td className="py-2.5 px-4 font-medium text-[#1B2420]">{n.label}</td>
                         <td className="py-2.5 px-4 text-[#5E6B64]">{n.fuelType}</td>
                         <td className="py-2.5 px-4 text-right">
-                          <input type="number" step="0.1" min="1" value={n.literPer100Km} onChange={(e) => updateNorm(n.id, e.target.value)} className="w-24 h-8 px-2.5 rounded-md border border-[#D5DDD9] text-right font-semibold text-[#1F4E34]" />
+                          <input type="number" step="0.1" min="1" value={n.literPer100Km} onChange={(e) => updateNorm(n.id, e.target.value)} className="w-24 h-8 px-2.5 rounded-md border border-[#D5DDD9] text-right font-semibold text-[#164B82]" />
                         </td>
                       </tr>
                     ))}
@@ -608,10 +640,81 @@ export default function SettingsPage({ initialTab }) {
             </div>
 
             <div className="flex justify-end">
-              <button type="submit" className="h-9 px-4 rounded-lg bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer">
+              <button type="submit" className="h-9 px-4 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer">
                 <Check className="w-4 h-4" />
                 <span>Lưu quy chế</span>
               </button>
+            </div>
+
+            {/* Thư viện ảnh nền Học viện tự động cập nhật */}
+            <div className="pt-4 border-t border-[#DCE6F2] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-[#1B2420]">
+                  <ImageIcon className="w-4 h-4 text-[#1D5B9B]" />
+                  <span>Thư viện ảnh nền Học viện (Tự động chuyển đổi)</span>
+                </div>
+                <label className="h-8 px-3 rounded-lg border border-[#C2D8EE] bg-[#EAF2FB] hover:bg-[#DCEBFF] text-[#164B82] text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Thêm ảnh khuôn viên mới</span>
+                  <input type="file" accept="image/*" onChange={handleUploadCampusBg} className="hidden" />
+                </label>
+              </div>
+
+              <div className="bg-white border border-[#D4E3F3] rounded-xl p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-[13px]">
+                <label className="flex items-center justify-between gap-2">
+                  <span className="text-[#2C3E35] font-medium">Tự động chuyển ảnh nền</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(bgCfg.autoRotate)}
+                    onChange={(e) => updateBgCfg({ autoRotate: e.target.checked })}
+                    className="w-4 h-4 accent-[#1D5B9B] cursor-pointer"
+                  />
+                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#2C3E35]">Chu kỳ chuyển ảnh</span>
+                  <select
+                    value={bgCfg.intervalSec}
+                    onChange={(e) => updateBgCfg({ intervalSec: Number(e.target.value) })}
+                    className="h-8 px-2.5 rounded-md border border-[#D4E3F3] bg-white text-[12.5px] font-semibold"
+                  >
+                    <option value={15}>15 giây</option>
+                    <option value={30}>30 giây (Khuyên dùng)</option>
+                    <option value={60}>60 giây</option>
+                  </select>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#2C3E35]">Lớp phủ trắng ({bgCfg.overlayPct}%)</span>
+                  <input
+                    type="range"
+                    min="72"
+                    max="92"
+                    value={bgCfg.overlayPct}
+                    onChange={(e) => updateBgCfg({ overlayPct: Number(e.target.value) })}
+                    className="w-28 accent-[#1D5B9B] cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {getAllCampusBackgrounds(bgCfg).map((img) => (
+                  <div key={img.id} className="relative bg-white border border-[#D4E3F3] rounded-xl overflow-hidden">
+                    <img src={img.url} alt={img.label} className="w-full h-24 object-cover" />
+                    <div className="px-2.5 py-1.5 text-[11.5px] font-medium text-[#1B2420] truncate flex items-center justify-between gap-1">
+                      <span className="truncate">{img.label}</span>
+                      {!img.builtin && (
+                        <button
+                          type="button"
+                          onClick={() => removeCustomBg(img.id)}
+                          className="text-[#B84A39] hover:opacity-80 cursor-pointer shrink-0"
+                          title="Xóa ảnh này"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </form>
         )}

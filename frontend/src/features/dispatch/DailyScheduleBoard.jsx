@@ -96,7 +96,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
 
       let bucket = 'FREE';
       let label = 'Sẵn sàng';
-      let cls = 'bg-[#F4F6F5] text-[#4B5751] border border-[#DCE3DF]';
+      let cls = 'bg-[#F4F6F5] text-[#4B5751] border border-[#D4E3F3]';
       let alertTrip = null;
 
       for (const t of vt) {
@@ -119,7 +119,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
           if (running) {
             bucket = 'RUNNING';
             label = 'Đang chạy';
-            cls = 'bg-[#E8F2EC] text-[#1F4E34] border border-[#B5D2C1] font-medium';
+            cls = 'bg-[#E3EFFB] text-[#164B82] border border-[#B5D2C1] font-medium';
           }
         }
       }
@@ -214,7 +214,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
   return (
     <div className="space-y-3">
       {/* Thanh điều khiển gọn 1 dòng */}
-      <div className="bg-white border border-[#DFE6E2] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="bg-white border border-[#D4E3F3] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {chips.map((c) => (
             <button
@@ -223,8 +223,8 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
               onClick={() => setFilter(c.id)}
               className={`h-7 px-2.5 rounded-lg border text-[12px] cursor-pointer transition-colors ${
                 filter === c.id
-                  ? 'bg-[#E8F2EC] border-[#2E6B4E] text-[#1F4E34] font-semibold'
-                  : 'bg-white border-[#D4DCD7] text-[#3B4B43] hover:bg-[#F4F8F5]'
+                  ? 'bg-[#E3EFFB] border-[#1D5B9B] text-[#164B82] font-semibold'
+                  : 'bg-white border-[#D4DCD7] text-[#3B4B43] hover:bg-[#F4F8FC]'
               }`}
             >
               {c.label}
@@ -239,7 +239,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
             onChange={(e) => setSelectedDate(e.target.value)}
             className="h-7 px-2 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420]"
           />
-          <div className="flex items-center gap-1.5 px-2 h-7 rounded-lg border border-[#D4DCD7] bg-[#F8FAF9]">
+          <div className="flex items-center gap-1.5 px-2 h-7 rounded-lg border border-[#D4DCD7] bg-[#F7FAFD]">
             <span className="text-[#5E6B64]">Giờ:</span>
             <input
               type="range"
@@ -248,9 +248,9 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
               step={15}
               value={nowMin}
               onChange={(e) => setNowMin(Number(e.target.value))}
-              className="w-20 accent-[#2E6B4E] cursor-pointer"
+              className="w-20 accent-[#1D5B9B] cursor-pointer"
             />
-            <span className="font-mono font-semibold text-[#1F4E34]">{fmtMin(nowMin)}</span>
+            <span className="font-mono font-semibold text-[#164B82]">{fmtMin(nowMin)}</span>
           </div>
         </div>
       </div>
@@ -269,18 +269,18 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
       )}
 
       {toast && (
-        <div className="px-4 py-2 rounded-xl bg-[#EEF5F1] border border-[#C6DFD1] text-[12.5px] text-[#265840] font-medium">
+        <div className="px-4 py-2 rounded-xl bg-[#EAF2FB] border border-[#B8D2EC] text-[12.5px] text-[#1D5B9B] font-medium">
           {toast}
         </div>
       )}
 
       {/* Lưới lịch ngang 06:00 -> 20:00 (Không thanh cuộn ngang, tự co giãn theo khung) */}
-      <div className="bg-white border border-[#DFE6E2] rounded-xl overflow-hidden">
-        <div className="grid grid-cols-[205px_1fr_76px] border-b border-[#DFE6E2] bg-[#F2F6F4] text-[11.5px] font-semibold text-[#3B4B43]">
-          <div className="px-3 py-2 border-r border-[#DFE6E2]">Xe · Trạng thái · BD/ĐK</div>
-          <div className="grid grid-cols-7 border-r border-[#DFE6E2]">
+      <div className="bg-white border border-[#D4E3F3] rounded-xl overflow-hidden">
+        <div className="grid grid-cols-[205px_1fr_76px] border-b border-[#D4E3F3] bg-[#F2F6F4] text-[11.5px] font-semibold text-[#3B4B43]">
+          <div className="px-3 py-2 border-r border-[#D4E3F3]">Xe · Trạng thái · BD/ĐK</div>
+          <div className="grid grid-cols-7 border-r border-[#D4E3F3]">
             {['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18–20h'].map((h) => (
-              <div key={h} className="py-2 px-1.5 border-r border-[#E4EAE6] last:border-r-0 truncate">
+              <div key={h} className="py-2 px-1.5 border-r border-[#DCE6F2] last:border-r-0 truncate">
                 {h}
               </div>
             ))}
@@ -302,7 +302,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                 key={v.ma_xe}
                 className="grid grid-cols-[205px_1fr_76px] min-h-[50px] items-stretch bg-white hover:bg-[#FAFDFB]"
               >
-                <div className="px-3 py-1.5 border-r border-[#DFE6E2] flex flex-col justify-center gap-0.5 min-w-0">
+                <div className="px-3 py-1.5 border-r border-[#D4E3F3] flex flex-col justify-center gap-0.5 min-w-0">
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-bold text-[12px] text-[#1B2420] truncate">{v.bien_kiem_soat}</span>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap ${cls}`}>{label}</span>
@@ -313,7 +313,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                   </div>
                 </div>
 
-                <div className="relative grid grid-cols-7 border-r border-[#DFE6E2]">
+                <div className="relative grid grid-cols-7 border-r border-[#D4E3F3]">
                   {Array.from({ length: 7 }).map((_, i) => (
                     <div key={i} className="border-r border-[#F2F5F3] last:border-r-0" />
                   ))}
@@ -341,7 +341,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                       const sty = al
                         ? { background: '#FDF2F0', border: '1px solid #DFABA2', color: '#8F2E22' }
                         : t.trang_thai === 'DANG_THUC_HIEN'
-                        ? { background: '#E8F2EC', border: '1px solid #B5D2C1', color: '#1F4E34' }
+                        ? { background: '#E3EFFB', border: '1px solid #B5D2C1', color: '#164B82' }
                         : t.trang_thai === 'DA_BAN_HANH'
                         ? { background: '#EDF3FA', border: '1px solid #BDD0E6', color: '#234970' }
                         : { background: '#FEF9EC', border: '1px solid #E6D19E', color: '#855B14' };
@@ -353,7 +353,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                             onClick={() => setSelectedTripId(t.ma_lenh)}
                             style={{ left: `${lPct}%`, width: `${wPct}%`, ...sty }}
                             className={`absolute top-1.5 bottom-1.5 rounded-l px-1.5 text-left flex flex-col justify-center cursor-pointer z-20 overflow-hidden ${
-                              selectedTrip?.ma_lenh === t.ma_lenh ? 'ring-1 ring-[#2E6B4E]' : ''
+                              selectedTrip?.ma_lenh === t.ma_lenh ? 'ring-1 ring-[#1D5B9B]' : ''
                             }`}
                           >
                             <div className="text-[10.5px] font-semibold truncate">
@@ -373,7 +373,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                                 backgroundImage:
                                   'repeating-linear-gradient(-45deg, rgba(46,107,78,0.12), rgba(46,107,78,0.12) 4px, rgba(46,107,78,0.03) 4px, rgba(46,107,78,0.03) 8px)',
                               }}
-                              className="absolute top-1.5 bottom-1.5 rounded-r border border-l-0 border-[#CFE0D6] z-10"
+                              className="absolute top-1.5 bottom-1.5 rounded-r border border-l-0 border-[#C2D8EE] z-10"
                             />
                           )}
                         </React.Fragment>
@@ -386,7 +386,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                   <button
                     type="button"
                     onClick={() => openNotify(row)}
-                    className="h-7 px-2 rounded-md border border-[#D4DCD7] bg-white hover:bg-[#EEF5F1] text-[11px] text-[#265840] font-medium cursor-pointer"
+                    className="h-7 px-2 rounded-md border border-[#D4DCD7] bg-white hover:bg-[#EAF2FB] text-[11px] text-[#1D5B9B] font-medium cursor-pointer"
                   >
                     Nhắc TX
                   </button>
@@ -397,7 +397,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
         </div>
 
         {/* Footer tóm tắt chuyến đang chọn */}
-        <div className="px-4 py-2 bg-[#F8FAF9] border-t border-[#E4EAE6] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#4B5751]">
+        <div className="px-4 py-2 bg-[#F7FAFD] border-t border-[#DCE6F2] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#4B5751]">
           {selectedTrip ? (
             <span>
               Đang chọn: <strong className="text-[#1B2420]">{selectedTrip.so_lenh}</strong> ·{' '}
@@ -418,7 +418,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
             onSubmit={handleSendNotify}
             className="w-full max-w-md bg-white rounded-xl border border-[#D4DCD7] shadow-xl overflow-hidden"
           >
-            <div className="px-4 py-3 bg-[#F6FAF7] border-b border-[#E4EAE6] flex items-center justify-between">
+            <div className="px-4 py-3 bg-[#F4F8FC] border-b border-[#DCE6F2] flex items-center justify-between">
               <div>
                 <div className="text-[14px] font-semibold text-[#1B2420]">Gửi lệnh thông báo cho lái xe</div>
                 <div className="text-[11.5px] text-[#5E6B64]">
@@ -438,7 +438,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                 <button
                   type="button"
                   onClick={() => setNotifyText(`Nhắc chuẩn bị xe ${notifyTarget.v.bien_kiem_soat} xuất cổng đúng giờ.`)}
-                  className="px-2.5 py-1 rounded-md border border-[#D4DCD7] bg-white hover:bg-[#EEF5F1] text-[11.5px] cursor-pointer"
+                  className="px-2.5 py-1 rounded-md border border-[#D4DCD7] bg-white hover:bg-[#EAF2FB] text-[11.5px] cursor-pointer"
                 >
                   Nhắc xuất cổng
                 </button>
@@ -462,7 +462,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                 required
                 value={notifyText}
                 onChange={(e) => setNotifyText(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#2E6B4E]"
+                className="w-full p-2.5 rounded-lg border border-[#D4DCD7] bg-white text-[#1B2420] text-[12.5px] focus:outline-none focus:border-[#1D5B9B]"
               />
               <div className="flex justify-end gap-2">
                 <button
@@ -475,7 +475,7 @@ export default function DailyScheduleBoard({ vehicles = [], assignments = [], dr
                 <button
                   type="submit"
                   disabled={sending}
-                  className="h-8 px-3.5 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="h-8 px-3.5 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] text-white font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{sending ? 'Đang gửi...' : 'Gửi ngay'}</span>

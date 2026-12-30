@@ -324,7 +324,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
   return (
     <div className="flex flex-col h-full">
       {/* Top Bar */}
-      <div className="h-14 px-6 border-b border-[#E2E7E4] flex items-center justify-between bg-white shrink-0">
+      <div className="h-14 px-6 border-b border-[#DCE6F2] flex items-center justify-between bg-white shrink-0">
         <h2 className="text-[19px] font-semibold text-[#1B2420]">
           {mode === 'approvals' ? 'Ký duyệt' : 'Đề nghị sử dụng xe (Phần I)'}
         </h2>
@@ -333,7 +333,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
             <button
               onClick={handleBatchApprove}
               disabled={checkedIds.length === 0 || busy}
-              className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] disabled:opacity-45 disabled:cursor-not-allowed text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-4 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] disabled:opacity-45 disabled:cursor-not-allowed text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Ký duyệt đã chọn ({checkedIds.length})</span>
@@ -360,7 +360,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   setShowCreate(true);
                 }
               }}
-              className="h-9 px-3.5 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{showCreate ? 'Đóng biểu mẫu' : 'Tạo đề nghị xe'}</span>
@@ -375,14 +375,14 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
           <div>
             <label className="block text-[12px] text-[#5E6B64] mb-1">Đơn vị</label>
             {['LD_DON_VI', 'LD_PHONG_8'].includes(user.role) && mode === 'approvals' ? (
-              <div className="w-full h-9 px-3 rounded-lg border border-[#DCE3DF] bg-[#F7F9F8] text-[13px] text-[#1F4E34] font-medium flex items-center truncate">
+              <div className="w-full h-9 px-3 rounded-lg border border-[#D4E3F3] bg-[#F4F8FC] text-[13px] text-[#164B82] font-medium flex items-center truncate">
                 {user.unitName || 'Đơn vị phụ trách'}
               </div>
             ) : (
               <select
                 value={unitFilter}
                 onChange={(e) => setUnitFilter(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#275D3E]"
+                className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
               >
                 <option value="ALL">Tất cả các đơn vị</option>
                 {unitOptions.map((u) => (
@@ -398,7 +398,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
             <select
               value={seatFilter}
               onChange={(e) => setSeatFilter(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#275D3E]"
+              className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
             >
               <option value="ALL">Tất cả các loại xe</option>
               <option value="4">Xe 4 chỗ</option>
@@ -420,7 +420,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Số phiếu, đơn vị, nội dung..."
-                  className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] focus:outline-none focus:border-[#275D3E]"
+                  className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] focus:outline-none focus:border-[#1D5B9B]"
                 />
               </div>
             </div>
@@ -430,7 +430,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#275D3E]"
+                className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
               >
                 <option value="ALL">Tất cả trạng thái</option>
                 <option value="NHAP">Bản nháp</option>
@@ -449,7 +449,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
         </div>
 
         {msg && (
-          <div className="bg-[#F4F8F5] border border-[#B7D3C2] text-[#1F4E34] px-4 py-2.5 rounded-lg text-[13px]">
+          <div className="bg-[#F4F8FC] border border-[#A8C7E8] text-[#164B82] px-4 py-2.5 rounded-lg text-[13px]">
             {msg}
           </div>
         )}
@@ -466,9 +466,9 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
               e.preventDefault();
               saveRequest(false);
             }}
-            className="bg-white border border-[#DCE3DF] rounded-lg p-5 space-y-4"
+            className="bg-white border border-[#D4E3F3] rounded-lg p-5 space-y-4"
           >
-            <div className="text-[14px] font-semibold text-[#1F4E34] flex items-center gap-1.5">
+            <div className="text-[14px] font-semibold text-[#164B82] flex items-center gap-1.5">
               <FileText className="w-4 h-4" />
               <span>
                 {editingId
@@ -511,7 +511,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
               </div>
               <div>
                 <label className="block text-[12px] text-[#5E6B64] mb-1">Cấp xác nhận đơn vị (Trưởng hoặc Phó đều ký được)</label>
-                <div className="w-full h-9 px-3 rounded-md border border-[#DCE3DF] bg-[#F7F9F8] text-[13px] text-[#1F4E34] font-medium flex items-center truncate">
+                <div className="w-full h-9 px-3 rounded-md border border-[#D4E3F3] bg-[#F4F8FC] text-[13px] text-[#164B82] font-medium flex items-center truncate">
                   {units.find((u) => String(u.ma_don_vi) === String(form.maDonVi))?.lanh_dao_label || 'Trưởng / Phó đơn vị'}
                 </div>
               </div>
@@ -529,7 +529,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                     setStaffOpen(true);
                   }}
                   placeholder="Bấm để chọn tên cán bộ/giảng viên trong đơn vị..."
-                  className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] text-[13px] focus:outline-none focus:border-[#275D3E]"
+                  className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] text-[13px] focus:outline-none focus:border-[#1D5B9B]"
                 />
                 {staffOpen && (() => {
                   const uObj = units.find((u) => String(u.ma_don_vi) === String(form.maDonVi));
@@ -539,7 +539,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   const displayList = matches.length > 0 ? matches : list;
                   if (displayList.length === 0) return null;
                   return (
-                    <div className="absolute z-40 mt-1 w-full bg-white border border-[#DCE3DF] rounded-lg shadow-sm max-h-52 overflow-y-auto divide-y divide-[#EDF1EE]">
+                    <div className="absolute z-40 mt-1 w-full bg-white border border-[#D4E3F3] rounded-lg shadow-sm max-h-52 overflow-y-auto divide-y divide-[#EDF1EE]">
                       {displayList.map((s) => (
                         <button
                           key={s.ho_ten}
@@ -554,7 +554,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                             setStaffOpen(false);
                           }}
                           className={`w-full text-left px-3 py-2 text-[12.5px] flex items-center justify-between gap-2 cursor-pointer ${
-                            form.tenNguoiDeNghi === s.ho_ten ? 'bg-[#E3EDE7] text-[#1F4E34] font-semibold' : 'hover:bg-[#F4F8F5] text-[#1B2420]'
+                            form.tenNguoiDeNghi === s.ho_ten ? 'bg-[#E3EFFB] text-[#164B82] font-semibold' : 'hover:bg-[#F4F8FC] text-[#1B2420]'
                           }`}
                         >
                           <span>{s.ho_ten}</span>
@@ -573,7 +573,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] text-[13px]"
                 />
               </div>
-              <div className="md:col-span-2 bg-[#F4F8F5] border border-[#DCE3DF] rounded-md px-3.5 py-2 text-[12.5px] text-[#1F4E34]">
+              <div className="md:col-span-2 bg-[#F4F8FC] border border-[#D4E3F3] rounded-md px-3.5 py-2 text-[12.5px] text-[#164B82]">
                 <strong>Luồng chuyển tiếp tự động:</strong> {form.tenNguoiDeNghi || user.fullName} →{' '}
                 <strong>{units.find((u) => String(u.ma_don_vi) === String(form.maDonVi))?.lanh_dao_label || 'Trưởng / Phó đơn vị'}</strong>{' '}
                 (Trưởng hoặc Phó ký đều được) → Ban Giám đốc ký duyệt → Cán bộ Phòng 7 xếp xe → Lãnh đạo Phòng 7 ký ban hành Lệnh
@@ -648,7 +648,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-[12px] font-medium text-[#1F4E34] mb-1">
+                <label className="block text-[12px] font-medium text-[#164B82] mb-1">
                   Địa điểm nơi công tác (Nơi đến) * — tự động cập nhật Lộ trình đi &amp; Lộ trình về
                 </label>
                 <LocationAutocomplete
@@ -665,7 +665,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   value={form.loTrinhDi}
                   onChange={(e) => setForm({ ...form, loTrinhDi: e.target.value })}
                   placeholder="Học viện KT&CN An ninh (Bắc Ninh) → Nơi công tác"
-                  className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] bg-[#F8FAF9] text-[#1B2420] text-[13px] focus:outline-none focus:bg-white focus:border-[#275D3E]"
+                  className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] bg-[#F7FAFD] text-[#1B2420] text-[13px] focus:outline-none focus:bg-white focus:border-[#1D5B9B]"
                 />
               </div>
               <div>
@@ -675,7 +675,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   value={form.loTrinhVe}
                   onChange={(e) => setForm({ ...form, loTrinhVe: e.target.value })}
                   placeholder="Nơi công tác → Học viện KT&CN An ninh (Bắc Ninh)"
-                  className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] bg-[#F8FAF9] text-[#1B2420] text-[13px] focus:outline-none focus:bg-white focus:border-[#275D3E]"
+                  className="w-full h-9 px-3 rounded-md border border-[#D5DDD9] bg-[#F7FAFD] text-[#1B2420] text-[13px] focus:outline-none focus:bg-white focus:border-[#1D5B9B]"
                 />
               </div>
               <div className="md:col-span-2">
@@ -688,8 +688,8 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                 onClick={() => setShowFormPreview((v) => !v)}
                 className={`h-9 px-3.5 rounded-md border text-[13px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                   showFormPreview
-                    ? 'bg-[#EEF5F1] border-[#275D3E] text-[#1F4E34]'
-                    : 'bg-white border-[#D5DDD9] text-[#1B2420] hover:bg-[#F7F9F8]'
+                    ? 'bg-[#EAF2FB] border-[#1D5B9B] text-[#164B82]'
+                    : 'bg-white border-[#D5DDD9] text-[#1B2420] hover:bg-[#F4F8FC]'
                 }`}
               >
                 <Eye className="w-4 h-4" />
@@ -713,7 +713,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   type="button"
                   disabled={busy}
                   onClick={() => saveRequest(true)}
-                  className="h-9 px-4 rounded-md border border-[#275D3E] text-[#1F4E34] hover:bg-[#F4F8F5] text-[13px] font-medium cursor-pointer"
+                  className="h-9 px-4 rounded-md border border-[#1D5B9B] text-[#164B82] hover:bg-[#F4F8FC] text-[13px] font-medium cursor-pointer"
                 >
                   Lưu nháp
                 </button>
@@ -721,7 +721,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
               <button
                 type="submit"
                 disabled={busy}
-                className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium cursor-pointer"
+                className="h-9 px-4 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13px] font-medium cursor-pointer"
               >
                 {editingId ? 'Lưu chỉnh sửa' : 'Gửi đề nghị trình ký'}
               </button>
@@ -786,7 +786,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Tìm số phiếu, nội dung..."
-                  className="w-full h-8 pl-8 pr-3 rounded-md border border-[#D5DDD9] bg-white text-[12.5px] focus:outline-none focus:border-[#275D3E]"
+                  className="w-full h-8 pl-8 pr-3 rounded-md border border-[#D5DDD9] bg-white text-[12.5px] focus:outline-none focus:border-[#1D5B9B]"
                 />
               </div>
             )}
@@ -794,7 +794,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
 
           <div className="md:hidden space-y-2.5">
             {filtered.length === 0 ? (
-              <div className="bg-white border border-[#DCE5DF] rounded-2xl p-6 text-center text-[13px] text-[#76827B]">
+              <div className="bg-white border border-[#D4E3F3] rounded-2xl p-6 text-center text-[13px] text-[#76827B]">
                 {mode === 'approvals'
                   ? 'Hiện không có văn bản nào đang chờ ký duyệt.'
                   : 'Không có phiếu nào trong danh sách này.'}
@@ -838,7 +838,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                           <button
                             disabled={busy}
                             onClick={() => handleApprove(r.ma_phieu, 'DONG_Y', '')}
-                            className="h-9 px-3.5 rounded-xl bg-[#275D3E] text-white text-[12.5px] font-semibold cursor-pointer"
+                            className="h-9 px-3.5 rounded-xl bg-[#1D5B9B] text-white text-[12.5px] font-semibold cursor-pointer"
                           >
                             Ký duyệt
                           </button>
@@ -851,10 +851,10 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
             )}
           </div>
 
-          <div className="hidden md:block border border-[#E2E7E4] rounded-lg overflow-hidden">
+          <div className="hidden md:block border border-[#DCE6F2] rounded-lg overflow-hidden">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                   {mode === 'approvals' && (
                     <th className="py-2.5 pl-4 pr-2 w-10">
                       <input
@@ -862,7 +862,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                         checked={allChecked}
                         onChange={toggleAll}
                         disabled={approvableIds.length === 0}
-                        className="w-4 h-4 accent-[#275D3E] cursor-pointer align-middle"
+                        className="w-4 h-4 accent-[#1D5B9B] cursor-pointer align-middle"
                         aria-label="Chọn tất cả"
                       />
                     </th>
@@ -905,12 +905,12 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => toggleOne(r.ma_phieu)}
-                              className="w-4 h-4 accent-[#275D3E] cursor-pointer align-middle"
+                              className="w-4 h-4 accent-[#1D5B9B] cursor-pointer align-middle"
                             />
                           </td>
                         )}
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-[#1F4E34]">{r.so_phieu}</div>
+                          <div className="font-semibold text-[#164B82]">{r.so_phieu}</div>
                           <div className="text-[12.5px] text-[#1B2420] line-clamp-1">{r.noi_dung_cong_tac}</div>
                         </td>
                         <td className="py-3 px-4">
@@ -927,7 +927,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                               <button
                                 onClick={() => setSelected(r)}
                                 title="Xem chi tiết"
-                                className="h-8 w-8 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[#2C3E35] inline-flex items-center justify-center cursor-pointer"
+                                className="h-8 w-8 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F4F8FC] text-[#2C3E35] inline-flex items-center justify-center cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                               </button>
@@ -944,7 +944,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                               <button
                                 disabled={busy}
                                 onClick={() => handleApprove(r.ma_phieu, 'DONG_Y', '')}
-                                className="h-8 px-3 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] disabled:opacity-50 text-white text-[12.5px] font-medium cursor-pointer"
+                                className="h-8 px-3 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] disabled:opacity-50 text-white text-[12.5px] font-medium cursor-pointer"
                               >
                                 Ký duyệt
                               </button>
@@ -966,7 +966,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
 
         {/* Selected Request Stepper + Detail */}
         {selected && (
-          <div className="bg-white border border-[#DCE3DF] rounded-lg p-5 space-y-4">
+          <div className="bg-white border border-[#D4E3F3] rounded-lg p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-[15px] font-semibold text-[#1B2420]">{selected.so_phieu}</span>
@@ -981,7 +981,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                       <button
                         disabled={busy}
                         onClick={() => handleSubmitDraft(selected.ma_phieu)}
-                        className="h-8 px-3 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[12px] font-medium flex items-center gap-1 cursor-pointer"
+                        className="h-8 px-3 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[12px] font-medium flex items-center gap-1 cursor-pointer"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>Gửi trình ký</span>
@@ -990,7 +990,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                     <button
                       disabled={busy}
                       onClick={() => openEditForm(selected)}
-                      className="h-8 px-2.5 rounded-md border border-[#D5DDD9] hover:bg-[#F7F9F8] text-[12px] flex items-center gap-1 cursor-pointer"
+                      className="h-8 px-2.5 rounded-md border border-[#D5DDD9] hover:bg-[#F4F8FC] text-[12px] flex items-center gap-1 cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       <span>Sửa</span>
@@ -1009,8 +1009,8 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   onClick={() => setShowSelectedPreview((v) => !v)}
                   className={`h-8 px-3 rounded-md border text-[12px] flex items-center gap-1.5 cursor-pointer ${
                     showSelectedPreview
-                      ? 'bg-[#EEF5F1] border-[#275D3E] text-[#1F4E34] font-semibold'
-                      : 'border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[#1B2420]'
+                      ? 'bg-[#EAF2FB] border-[#1D5B9B] text-[#164B82] font-semibold'
+                      : 'border-[#D5DDD9] bg-white hover:bg-[#F4F8FC] text-[#1B2420]'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -1018,14 +1018,14 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                 </button>
                 <button
                   onClick={() => printVehicleOrderForm(selected, selected.orders?.[0] || null)}
-                  className="h-8 px-3 rounded-md border border-[#D5DDD9] hover:bg-[#F7F9F8] text-[12px] flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 px-3 rounded-md border border-[#D5DDD9] hover:bg-[#F4F8FC] text-[12px] flex items-center gap-1.5 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>In theo mẫu ban hành</span>
                 </button>
                 <button
                   onClick={() => downloadVehicleOrderWord(selected, selected.orders?.[0] || null)}
-                  className="h-8 px-3 rounded-md border border-[#275D3E] text-[#1F4E34] hover:bg-[#F4F8F5] text-[12px] flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 px-3 rounded-md border border-[#1D5B9B] text-[#164B82] hover:bg-[#F4F8FC] text-[12px] flex items-center gap-1.5 cursor-pointer"
                 >
                   <FileDown className="w-3.5 h-3.5" />
                   <span>Tải Word (.doc)</span>
@@ -1044,17 +1044,17 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
             <ApprovalStepper status={selected.trang_thai} approvals={selected.approvals} />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
-              <div className="bg-[#F7F9F8] border border-[#E2E7E4] rounded-lg p-4 text-[13px] space-y-1.5">
+              <div className="bg-[#F4F8FC] border border-[#DCE6F2] rounded-lg p-4 text-[13px] space-y-1.5">
                 <div className="font-semibold text-[#1B2420] mb-2">Nội dung đề nghị</div>
                 <div><span className="text-[#5E6B64]">Người đề nghị:</span> {selected.nguoi_de_nghi} · {selected.ten_don_vi}</div>
-                <div><span className="text-[#5E6B64]">Cấp xác nhận đơn vị:</span> <strong className="text-[#1F4E34]">{selected.lanh_dao_tiep_nhan}</strong></div>
+                <div><span className="text-[#5E6B64]">Cấp xác nhận đơn vị:</span> <strong className="text-[#164B82]">{selected.lanh_dao_tiep_nhan}</strong></div>
                 <div><span className="text-[#5E6B64]">Công tác:</span> {selected.noi_dung_cong_tac}</div>
                 <div><span className="text-[#5E6B64]">Yêu cầu:</span> {selected.so_xe} xe · {selected.so_cho} chỗ · {selected.so_nguoi} người</div>
                 <div><span className="text-[#5E6B64]">Thời gian:</span> {selected.tg_di_du_kien} → {selected.tg_ve_du_kien}</div>
                 <div><span className="text-[#5E6B64]">Lộ trình đi:</span> {selected.lo_trinh_di}</div>
                 <div><span className="text-[#5E6B64]">Lộ trình về:</span> {selected.lo_trinh_ve}</div>
                 {selected.orders?.length > 0 && (
-                  <div className="pt-2 mt-2 border-t border-[#DCE3DF] text-[#1F4E34]">
+                  <div className="pt-2 mt-2 border-t border-[#D4E3F3] text-[#164B82]">
                     <strong>Lệnh đã ban hành:</strong>{' '}
                     {selected.orders.map((o) => `${o.so_lenh} (${o.bien_kiem_soat} · ${o.ten_lai_xe})`).join('; ')}
                   </div>
@@ -1062,7 +1062,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
               </div>
 
               {canApproveItem(selected) ? (
-                <div className="bg-white border border-[#DCE3DF] rounded-lg p-4 flex flex-col justify-between gap-3">
+                <div className="bg-white border border-[#D4E3F3] rounded-lg p-4 flex flex-col justify-between gap-3">
                   <div>
                     <div className="text-[13px] font-semibold text-[#1B2420] mb-1.5">
                       Ý kiến phê duyệt ({user.roleName})
@@ -1072,7 +1072,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                       value={yKien}
                       onChange={(e) => setYKien(e.target.value)}
                       placeholder="Nhập ý kiến ghi chú (bắt buộc nhập lý do nếu từ chối)..."
-                      className="w-full p-2.5 rounded-md border border-[#D5DDD9] text-[13px] focus:outline-none focus:border-[#275D3E]"
+                      className="w-full p-2.5 rounded-md border border-[#D5DDD9] text-[13px] focus:outline-none focus:border-[#1D5B9B]"
                     />
                   </div>
                   <div className="flex justify-end gap-2">
@@ -1087,7 +1087,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                     <button
                       disabled={busy}
                       onClick={() => handleApprove(selected.ma_phieu, 'DONG_Y')}
-                      className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+                      className="h-9 px-4 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
                     >
                       <Check className="w-4 h-4" />
                       <span>
@@ -1101,7 +1101,7 @@ export default function RequestsPage({ user, mode = 'requests', onApprovalsChang
                   </div>
                 </div>
               ) : (
-                <div className="bg-[#F7F9F8] border border-[#E2E7E4] rounded-lg p-4 text-[13px]">
+                <div className="bg-[#F4F8FC] border border-[#DCE6F2] rounded-lg p-4 text-[13px]">
                   <div className="font-semibold text-[#1B2420] mb-2">Lịch sử xử lý</div>
                   {selected.approvals?.length ? (
                     <ul className="space-y-1.5">

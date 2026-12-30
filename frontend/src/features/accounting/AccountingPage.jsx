@@ -276,33 +276,33 @@ export default function AccountingPage({ initialTab }) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-6 border-b border-[#E2E7E4] flex items-center justify-between bg-white shrink-0">
+      <div className="h-14 px-6 border-b border-[#DCE6F2] flex items-center justify-between bg-white shrink-0">
         <h2 className="text-[19px] font-semibold text-[#1B2420]">Kế toán & Thống kê chi phí</h2>
         <div className="flex items-center gap-2">
           <button
             onClick={applyLatestFuelPrices}
-            className="h-9 px-3 rounded-md border border-[#275D3E] text-[#1F4E34] bg-[#F4F8F5] hover:bg-[#E3EDE7] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 rounded-md border border-[#1D5B9B] text-[#164B82] bg-[#F4F8FC] hover:bg-[#E3EFFB] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
           >
             <Fuel className="w-3.5 h-3.5" />
             <span>Cập nhật giá xăng hiện tại</span>
           </button>
           <button
             onClick={() => load(true)}
-            className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[13px] flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F4F8FC] text-[#1B2420] text-[13px] flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Đồng bộ km thực tế</span>
           </button>
           <button
             onClick={handleExportMonthly12Excel}
-            className="h-9 px-3 rounded-md border border-[#275D3E] text-[#1F4E34] bg-white hover:bg-[#F4F8F5] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3 rounded-md border border-[#1D5B9B] text-[#164B82] bg-white hover:bg-[#F4F8FC] text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Tổng hợp 12 tháng (.xlsx)</span>
           </button>
           <button
             onClick={handleExportExcel}
-            className="h-9 px-3.5 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3.5 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13px] font-medium flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>{tab === 'forecast' ? 'Xuất bảng ước tính (.xlsx)' : 'Xuất quyết toán (.xlsx)'}</span>
@@ -310,14 +310,14 @@ export default function AccountingPage({ initialTab }) {
         </div>
       </div>
 
-      <div className="px-6 border-b border-[#E2E7E4] flex gap-6 bg-white shrink-0 overflow-x-auto">
+      <div className="px-6 border-b border-[#DCE6F2] flex gap-6 bg-white shrink-0 overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
             className={`py-3 text-[13.5px] border-b-2 whitespace-nowrap cursor-pointer ${
               tab === t.id
-                ? 'border-[#275D3E] text-[#1F4E34] font-semibold'
+                ? 'border-[#1D5B9B] text-[#164B82] font-semibold'
                 : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
             }`}
           >
@@ -328,32 +328,32 @@ export default function AccountingPage({ initialTab }) {
 
       <div className="p-6 space-y-5 overflow-y-auto">
         {msg && (
-          <div className="bg-[#F4F8F5] border border-[#B7D3C2] text-[#1F4E34] px-4 py-2.5 rounded-lg text-[13px]">
+          <div className="bg-[#F4F8FC] border border-[#A8C7E8] text-[#164B82] px-4 py-2.5 rounded-lg text-[13px]">
             {msg}
           </div>
         )}
 
         {/* 4 Financial KPI Tiles */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3.5 flex items-center justify-between">
+          <div className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3.5 flex items-center justify-between">
             <span className="text-[13px] text-[#5E6B64]">Ước tính {forecastMonth}</span>
-            <span className="text-[15px] font-semibold text-[#1F4E34]">
+            <span className="text-[15px] font-semibold text-[#164B82]">
               {budgetTotals.totalCost.toLocaleString('vi-VN')} đ
             </span>
           </div>
-          <div className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3.5 flex items-center justify-between">
+          <div className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3.5 flex items-center justify-between">
             <span className="text-[13px] text-[#5E6B64]">Ước tính nhiên liệu</span>
             <span className="text-[15px] font-semibold text-[#1B2420]">
               {budgetTotals.fuelCost.toLocaleString('vi-VN')} đ
             </span>
           </div>
-          <div className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3.5 flex items-center justify-between">
+          <div className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3.5 flex items-center justify-between">
             <span className="text-[13px] text-[#5E6B64]">Ước tính bảo dưỡng · ĐK</span>
             <span className="text-[15px] font-semibold text-[#1B2420]">
               {budgetTotals.maintCost.toLocaleString('vi-VN')} đ
             </span>
           </div>
-          <div className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3.5 flex items-center justify-between">
+          <div className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3.5 flex items-center justify-between">
             <span className="text-[13px] text-[#5E6B64]">Chứng từ chờ quyết toán</span>
             <span className="text-[15px] font-semibold text-[#9A6B16]">{pendingCount}</span>
           </div>
@@ -362,10 +362,10 @@ export default function AccountingPage({ initialTab }) {
         {/* TAB 1: Ước tính kinh phí tự động theo km đã đi + ODO */}
         {tab === 'forecast' && (
           <div className="space-y-5">
-            <div className="bg-white border border-[#DCE3DF] rounded-lg p-4 space-y-3">
+            <div className="bg-white border border-[#D4E3F3] rounded-lg p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-2 text-[14px] font-semibold text-[#1F4E34]">
+                  <div className="flex items-center gap-2 text-[14px] font-semibold text-[#164B82]">
                     <Calculator className="w-4 h-4" />
                     <span>Cấu hình ước tính tự động từ số km đã chạy (GPS / ODO)</span>
                   </div>
@@ -382,7 +382,7 @@ export default function AccountingPage({ initialTab }) {
                     }}
                     className={`h-8 px-3 rounded-md border cursor-pointer ${
                       forecastMode === 'AUTO_SYNC'
-                        ? 'bg-[#E3EDE7] border-[#275D3E] text-[#1F4E34] font-semibold'
+                        ? 'bg-[#E3EFFB] border-[#1D5B9B] text-[#164B82] font-semibold'
                         : 'bg-white border-[#D5DDD9] text-[#5E6B64]'
                     }`}
                   >
@@ -396,7 +396,7 @@ export default function AccountingPage({ initialTab }) {
                     }}
                     className={`h-8 px-3 rounded-md border cursor-pointer ${
                       forecastMode === 'ACTUAL_ONLY'
-                        ? 'bg-[#E3EDE7] border-[#275D3E] text-[#1F4E34] font-semibold'
+                        ? 'bg-[#E3EFFB] border-[#1D5B9B] text-[#164B82] font-semibold'
                         : 'bg-white border-[#D5DDD9] text-[#5E6B64]'
                     }`}
                   >
@@ -472,11 +472,11 @@ export default function AccountingPage({ initialTab }) {
             </div>
 
             <StickyTableHint colName="Biển số" />
-            <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+            <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
               <table className="w-full min-w-[780px] text-left border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
-                    <th className="sticky left-0 z-10 bg-[#EBF1ED] py-2.5 px-4 border-r border-[#DCE5DF]">Biển số · ODO hiện tại</th>
+                  <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
+                    <th className="sticky left-0 z-10 bg-[#EAF2FB] py-2.5 px-4 border-r border-[#D4E3F3]">Biển số · ODO hiện tại</th>
                     <th className="py-2.5 px-4 text-right">Km đã đi (GPS)</th>
                     <th className="py-2.5 px-4 text-right">Km ước tính</th>
                     <th className="py-2.5 px-4 text-right">Xăng/Dầu ước tính</th>
@@ -489,12 +489,12 @@ export default function AccountingPage({ initialTab }) {
                   {budgetRows.map((r) => (
                     <tr key={r.ma_xe} className="hover:bg-[#F9FBFA]">
                       <td className="sticky left-0 z-10 bg-white py-2.5 px-4 border-r border-[#EDF1EE]">
-                        <div className="font-semibold text-[#1F4E34]">{r.bien_kiem_soat} · {r.loai_xe}</div>
+                        <div className="font-semibold text-[#164B82]">{r.bien_kiem_soat} · {r.loai_xe}</div>
                         <div className="text-[11.5px] text-[#5E6B64]">
                           ODO: <strong>{Number(r.so_km_hien_tai || 0).toLocaleString('vi-VN')} km</strong> · Định mức {r.dinh_muc}L/100km
                         </div>
                       </td>
-                      <td className="py-2.5 px-4 text-right font-medium text-[#1F4E34]">
+                      <td className="py-2.5 px-4 text-right font-medium text-[#164B82]">
                         {r.actualKm.toLocaleString('vi-VN')} km
                       </td>
                       <td className="py-2.5 px-4 text-right">
@@ -523,7 +523,7 @@ export default function AccountingPage({ initialTab }) {
                       <td className="py-2.5 px-4 text-right text-[#5E6B64]">
                         {r.reserveCost.toLocaleString('vi-VN')} đ
                       </td>
-                      <td className="py-2.5 px-4 text-right font-semibold text-[#1F4E34]">
+                      <td className="py-2.5 px-4 text-right font-semibold text-[#164B82]">
                         {r.totalCost.toLocaleString('vi-VN')} đ
                       </td>
                     </tr>
@@ -531,7 +531,7 @@ export default function AccountingPage({ initialTab }) {
                 </tbody>
                 {budgetRows.length > 0 && (
                   <tfoot>
-                    <tr className="bg-[#EBF1ED] text-[#1B2420] font-semibold border-t border-[#DCE3DF]">
+                    <tr className="bg-[#EAF2FB] text-[#1B2420] font-semibold border-t border-[#D4E3F3]">
                       <td className="py-2.5 px-4">Tổng ước tính {forecastMonth} · {budgetRows.length} xe</td>
                       <td className="py-2.5 px-4 text-right">{budgetTotals.actualKm.toFixed(1)} km</td>
                       <td className="py-2.5 px-4 text-right">{budgetTotals.km.toLocaleString('vi-VN')} km</td>
@@ -540,7 +540,7 @@ export default function AccountingPage({ initialTab }) {
                       </td>
                       <td className="py-2.5 px-4 text-right">{budgetTotals.maintCost.toLocaleString('vi-VN')} đ</td>
                       <td className="py-2.5 px-4 text-right">{budgetTotals.reserveCost.toLocaleString('vi-VN')} đ</td>
-                      <td className="py-2.5 px-4 text-right text-[#1F4E34]">
+                      <td className="py-2.5 px-4 text-right text-[#164B82]">
                         {budgetTotals.totalCost.toLocaleString('vi-VN')} đ
                       </td>
                     </tr>
@@ -555,11 +555,11 @@ export default function AccountingPage({ initialTab }) {
         {tab === 'fuel' && (
           <>
           <StickyTableHint colName="Ngày đổ" />
-          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+          <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
             <table className="w-full min-w-[720px] text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
-                  <th className="sticky left-0 z-10 bg-[#EBF1ED] py-2.5 px-4 border-r border-[#DCE5DF]">Ngày đổ</th>
+                <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
+                  <th className="sticky left-0 z-10 bg-[#EAF2FB] py-2.5 px-4 border-r border-[#D4E3F3]">Ngày đổ</th>
                   <th className="py-2.5 px-4">Biển số</th>
                   <th className="py-2.5 px-4 text-right">Thực đổ / Định mức</th>
                   <th className="py-2.5 px-4 text-right">Chênh lệch</th>
@@ -575,7 +575,7 @@ export default function AccountingPage({ initialTab }) {
                   return (
                     <tr key={f.ma_cap} className="hover:bg-[#F9FBFA]">
                       <td className="py-3 px-4 whitespace-nowrap">{f.ngay_do}</td>
-                      <td className="py-3 px-4 font-semibold text-[#1F4E34]">{f.bien_kiem_soat}</td>
+                      <td className="py-3 px-4 font-semibold text-[#164B82]">{f.bien_kiem_soat}</td>
                       <td className="py-3 px-4 text-right">
                         {f.so_lit}L / {f.dinh_muc_du_kien}L
                       </td>
@@ -590,7 +590,7 @@ export default function AccountingPage({ initialTab }) {
                             <button
                               type="button"
                               onClick={() => setPreviewInvoice(f)}
-                              className="h-8 px-2.5 rounded-md border border-[#D5DDD9] text-[#1B2420] hover:bg-[#F7F9F8] text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                              className="h-8 px-2.5 rounded-md border border-[#D5DDD9] text-[#1B2420] hover:bg-[#F4F8FC] text-[12px] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>Xem hóa đơn</span>
@@ -609,7 +609,7 @@ export default function AccountingPage({ initialTab }) {
                               )}
                               <button
                                 onClick={() => settleFuel(f.ma_cap, 'DA_QUYET_TOAN')}
-                                className="h-8 px-3 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                                className="h-8 px-3 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Duyệt chi</span>
@@ -626,7 +626,7 @@ export default function AccountingPage({ initialTab }) {
               </tbody>
               {fuel.length > 0 && (
                 <tfoot>
-                  <tr className="bg-[#EBF1ED] text-[#1B2420] font-semibold border-t border-[#DCE3DF]">
+                  <tr className="bg-[#EAF2FB] text-[#1B2420] font-semibold border-t border-[#D4E3F3]">
                     <td colSpan={2} className="py-2.5 px-4">
                       Tổng cộng · {fuel.length} chứng từ
                     </td>
@@ -646,10 +646,10 @@ export default function AccountingPage({ initialTab }) {
 
         {/* TAB 3: Quyết toán bảo dưỡng */}
         {tab === 'maint' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+          <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
             <table className="w-full min-w-[640px] text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                   <th className="py-2.5 px-4">Biển số</th>
                   <th className="py-2.5 px-4">Hạng mục · Nội dung</th>
                   <th className="py-2.5 px-4">Ngày làm</th>
@@ -663,7 +663,7 @@ export default function AccountingPage({ initialTab }) {
                   const st = KT_STATUS[m.trang_thai_kt || 'CHO_QUYET_TOAN'];
                   return (
                     <tr key={m.ma_bao_duong} className="hover:bg-[#F9FBFA]">
-                      <td className="py-3 px-4 font-semibold text-[#1F4E34]">{m.bien_kiem_soat}</td>
+                      <td className="py-3 px-4 font-semibold text-[#164B82]">{m.bien_kiem_soat}</td>
                       <td className="py-3 px-4">
                         <div className="font-medium text-[#1B2420]">{m.loai_hang_muc}</div>
                         <div className="text-[12px] text-[#5E6B64]">{m.noi_dung}</div>
@@ -675,7 +675,7 @@ export default function AccountingPage({ initialTab }) {
                         {(m.trang_thai_kt || 'CHO_QUYET_TOAN') !== 'DA_QUYET_TOAN' ? (
                           <button
                             onClick={() => settleMaint(m.ma_bao_duong, 'DA_QUYET_TOAN')}
-                            className="h-8 px-3 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                            className="h-8 px-3 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Check className="w-3.5 h-3.5" />
                             <span>Duyệt chi</span>
@@ -690,7 +690,7 @@ export default function AccountingPage({ initialTab }) {
               </tbody>
               {maint.length > 0 && (
                 <tfoot>
-                  <tr className="bg-[#EBF1ED] text-[#1B2420] font-semibold border-t border-[#DCE3DF]">
+                  <tr className="bg-[#EAF2FB] text-[#1B2420] font-semibold border-t border-[#D4E3F3]">
                     <td colSpan={3} className="py-2.5 px-4">
                       Tổng chi phí bảo dưỡng · {maint.length} chứng từ
                     </td>
@@ -705,10 +705,10 @@ export default function AccountingPage({ initialTab }) {
 
         {/* TAB 4: Thống kê chi phí theo xe */}
         {tab === 'by-vehicle' && (
-          <div className="border border-[#E2E7E4] rounded-lg overflow-hidden">
+          <div className="border border-[#DCE6F2] rounded-lg overflow-hidden">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                   <th className="py-2.5 px-4">Biển kiểm soát · Loại xe</th>
                   <th className="py-2.5 px-4 text-right">Km đã đi (GPS)</th>
                   <th className="py-2.5 px-4 text-right">Tổng lít xăng</th>
@@ -721,7 +721,7 @@ export default function AccountingPage({ initialTab }) {
                 {costByVehicle.map((v) => (
                   <tr key={v.ma_xe} className="hover:bg-[#F9FBFA]">
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-[#1F4E34]">{v.bien_kiem_soat}</div>
+                      <div className="font-semibold text-[#164B82]">{v.bien_kiem_soat}</div>
                       <div className="text-[12px] text-[#5E6B64]">{v.loai_xe}</div>
                     </td>
                     <td className="py-3 px-4 text-right font-medium">{v.actualKm.toLocaleString('vi-VN')} km</td>
@@ -733,7 +733,7 @@ export default function AccountingPage({ initialTab }) {
                 ))}
               </tbody>
               <tfoot>
-                <tr className="bg-[#EBF1ED] text-[#1B2420] font-semibold border-t border-[#DCE3DF]">
+                <tr className="bg-[#EAF2FB] text-[#1B2420] font-semibold border-t border-[#D4E3F3]">
                   <td className="py-2.5 px-4">Toàn đội xe · {costByVehicle.length} phương tiện</td>
                   <td className="py-2.5 px-4 text-right">{budgetTotals.actualKm.toFixed(1)} km</td>
                   <td className="py-2.5 px-4 text-right">
@@ -753,8 +753,8 @@ export default function AccountingPage({ initialTab }) {
 
       {previewInvoice && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl bg-white rounded-xl border border-[#DCE3DF] shadow-2xl overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#E2E7E4] flex items-center justify-between bg-[#F6F8F7]">
+          <div className="w-full max-w-2xl bg-white rounded-xl border border-[#D4E3F3] shadow-2xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#DCE6F2] flex items-center justify-between bg-[#F6F8F7]">
               <div>
                 <div className="text-[14.5px] font-semibold text-[#1B2420]">
                   Chứng từ hóa đơn xăng dầu · {previewInvoice.bien_kiem_soat}
@@ -763,7 +763,7 @@ export default function AccountingPage({ initialTab }) {
                   Ngày đổ: {previewInvoice.ngay_do}
                   {previewInvoice.nguoi_nop ? ` · Người nộp: ${previewInvoice.nguoi_nop}` : ''} ·{' '}
                   <strong>{previewInvoice.so_lit}L</strong> ·{' '}
-                  <strong className="text-[#1F4E34]">
+                  <strong className="text-[#164B82]">
                     {Number(previewInvoice.thanh_tien).toLocaleString('vi-VN')} đ
                   </strong>
                 </div>
@@ -780,7 +780,7 @@ export default function AccountingPage({ initialTab }) {
               <img
                 src={previewInvoice.anh_hoa_don_data}
                 alt={previewInvoice.anh_hoa_don_ten || 'Ảnh hóa đơn xăng dầu'}
-                className="max-w-full max-h-[65vh] object-contain rounded border border-[#DCE3DF]"
+                className="max-w-full max-h-[65vh] object-contain rounded border border-[#D4E3F3]"
               />
               {previewInvoice.anh_hoa_don_ten && (
                 <div className="text-[11.5px] text-[#5E6B64] mt-2 font-mono">{previewInvoice.anh_hoa_don_ten}</div>

@@ -544,12 +544,12 @@ export function exportAdministrativePdf({ reportId, scopeLabel, datasets }) {
     .bold { font-weight: bold; }
     .italic { font-style: italic; }
     .underline { text-decoration: underline; }
-    h1 { text-align: center; font-size: 14pt; color: #1F4E34; margin: 12px 0 4px; text-transform: uppercase; }
+    h1 { text-align: center; font-size: 14pt; color: #164B82; margin: 12px 0 4px; text-transform: uppercase; }
     .subtitle { text-align: center; font-style: italic; margin-bottom: 14px; font-size: 11pt; }
     table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
     th, td { border: 1px solid #444; padding: 6px 8px; }
-    th { background: #EBF1ED; color: #1F4E34; font-weight: bold; text-align: center; }
-    .total-row td { background: #EBF1ED; font-weight: bold; }
+    th { background: #EAF2FB; color: #164B82; font-weight: bold; text-align: center; }
+    .total-row td { background: #EAF2FB; font-weight: bold; }
     .signatures { display: flex; justify-content: space-between; text-align: center; margin-top: 28px; page-break-inside: avoid; }
     .sig-col { width: 32%; }
     .sig-note { font-style: italic; font-size: 10.5pt; margin-top: 2px; }

@@ -194,11 +194,11 @@ export default function DispatchPage({ initialTab }) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-6 border-b border-[#E2E7E4] flex items-center justify-between bg-white shrink-0">
+      <div className="h-14 px-6 border-b border-[#DCE6F2] flex items-center justify-between bg-white shrink-0">
         <h2 className="text-[19px] font-semibold text-[#1B2420]">Điều phối, Kiểm tra & Xuất xe (Đội xe · Phòng 7)</h2>
         <button
           onClick={load}
-          className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[13px] text-[#1B2420] flex items-center gap-1.5 cursor-pointer"
+          className="h-9 px-3 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F4F8FC] text-[13px] text-[#1B2420] flex items-center gap-1.5 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Làm mới</span>
@@ -206,14 +206,14 @@ export default function DispatchPage({ initialTab }) {
       </div>
 
       {/* Horizontal underline tabs */}
-      <div className="px-6 border-b border-[#E2E7E4] flex gap-6 bg-white shrink-0 overflow-x-auto">
+      <div className="px-6 border-b border-[#DCE6F2] flex gap-6 bg-white shrink-0 overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
             className={`py-3 text-[13.5px] border-b-2 whitespace-nowrap cursor-pointer ${
               tab === t.id
-                ? 'border-[#275D3E] text-[#1F4E34] font-semibold'
+                ? 'border-[#1D5B9B] text-[#164B82] font-semibold'
                 : 'border-transparent text-[#5E6B64] hover:text-[#1B2420]'
             }`}
           >
@@ -223,24 +223,24 @@ export default function DispatchPage({ initialTab }) {
       </div>
 
       <div className="p-6 space-y-5 overflow-y-auto">
-        {msg && <div className="bg-[#F4F8F5] border border-[#B7D3C2] text-[#1F4E34] px-4 py-2.5 rounded-lg text-[13px]">{msg}</div>}
+        {msg && <div className="bg-[#F4F8FC] border border-[#A8C7E8] text-[#164B82] px-4 py-2.5 rounded-lg text-[13px]">{msg}</div>}
         {err && <div className="bg-[#FDF5F4] border border-[#E5B8B1] text-[#B84A39] px-4 py-2.5 rounded-lg text-[13px]">{err}</div>}
 
         {/* 4 Live Fleet Status Tiles */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3 flex items-center justify-between">
+          <div className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3 flex items-center justify-between">
             <span className="text-[13px] text-[#5E6B64]">Xe sẵn sàng</span>
             <span className="text-[16px] font-semibold text-[#2B7A4B]">{fleetCounts.ready}</span>
           </div>
-          <div className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3 flex items-center justify-between">
+          <div className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3 flex items-center justify-between">
             <span className="text-[13px] text-[#5E6B64]">Đang chạy công tác</span>
-            <span className="text-[16px] font-semibold text-[#1F4E34]">{fleetCounts.running}</span>
+            <span className="text-[16px] font-semibold text-[#164B82]">{fleetCounts.running}</span>
           </div>
-          <div className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3 flex items-center justify-between">
+          <div className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3 flex items-center justify-between">
             <span className="text-[13px] text-[#5E6B64]">Đang khóa lịch / Chờ xuất</span>
             <span className="text-[16px] font-semibold text-[#9A6B16]">{fleetCounts.booked}</span>
           </div>
-          <div className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3 flex items-center justify-between">
+          <div className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3 flex items-center justify-between">
             <span className="text-[13px] text-[#5E6B64]">Đang bảo dưỡng</span>
             <span className="text-[16px] font-semibold text-[#B84A39]">{fleetCounts.maint}</span>
           </div>
@@ -256,8 +256,8 @@ export default function DispatchPage({ initialTab }) {
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {/* Left: Requests approved by Ban Giam doc */}
-              <div className="border border-[#E2E7E4] rounded-lg overflow-hidden bg-white">
-                <div className="bg-[#EBF1ED] px-4 py-2.5 text-[13px] font-semibold text-[#2C3E35]">
+              <div className="border border-[#DCE6F2] rounded-lg overflow-hidden bg-white">
+                <div className="bg-[#EAF2FB] px-4 py-2.5 text-[13px] font-semibold text-[#2C3E35]">
                   Phiếu đã được Ban Giám đốc ký duyệt ({requests.length})
                 </div>
                 <div className="divide-y divide-[#EDF1EE] max-h-[340px] overflow-y-auto">
@@ -273,7 +273,7 @@ export default function DispatchPage({ initialTab }) {
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <strong className="text-[#1F4E34]">{r.so_phieu} · {r.ten_don_vi}</strong>
+                          <strong className="text-[#164B82]">{r.so_phieu} · {r.ten_don_vi}</strong>
                           <StatusText status={r.trang_thai} />
                         </div>
                         <div className="mt-1 text-[#1B2420]">{r.noi_dung_cong_tac}</div>
@@ -287,8 +287,8 @@ export default function DispatchPage({ initialTab }) {
               </div>
 
               {/* Right: Suggestion + Lock Form */}
-              <form onSubmit={handleAssign} className="bg-white border border-[#DCE3DF] rounded-lg p-5 space-y-4">
-                <div className="flex items-center gap-2 text-[14px] font-semibold text-[#1F4E34]">
+              <form onSubmit={handleAssign} className="bg-white border border-[#D4E3F3] rounded-lg p-5 space-y-4">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-[#164B82]">
                   <Sparkles className="w-4 h-4" />
                   <span>Gợi ý xe & tài xế rảnh (chống trùng lịch + 30p đệm)</span>
                 </div>
@@ -297,7 +297,7 @@ export default function DispatchPage({ initialTab }) {
                   <div className="text-[13px] text-[#76827B]">Chọn một phiếu bên trái để điều xe.</div>
                 ) : (
                   <>
-                    <div className="bg-[#F7F9F8] border border-[#E2E7E4] rounded-md p-3 text-[13px]">
+                    <div className="bg-[#F4F8FC] border border-[#DCE6F2] rounded-md p-3 text-[13px]">
                       <div><strong>{selectedReq.so_phieu}:</strong> {selectedReq.noi_dung_cong_tac}</div>
                       <div className="text-[12px] text-[#5E6B64] mt-1">
                         Khung giờ khóa cứng: <strong>{selectedReq.tg_di_du_kien} → {suggestions.bufferedEnd || selectedReq.tg_ve_du_kien}</strong>
@@ -344,7 +344,7 @@ export default function DispatchPage({ initialTab }) {
 
                     <button
                       type="submit"
-                      className="w-full h-10 bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[13px] font-medium rounded-md flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full h-10 bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[13px] font-medium rounded-md flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Lock className="w-4 h-4" />
                       <span>Xếp xe, khóa lịch & Trình Lãnh đạo Phòng 7 duyệt</span>
@@ -402,7 +402,7 @@ export default function DispatchPage({ initialTab }) {
                 </button>
                 <button
                   type="submit"
-                  className="h-9 px-4 rounded-md bg-[#275D3E] hover:bg-[#1E4A31] text-white font-medium cursor-pointer"
+                  className="h-9 px-4 rounded-md bg-[#1D5B9B] hover:bg-[#164B82] text-white font-medium cursor-pointer"
                 >
                   Lưu phân công
                 </button>
@@ -412,7 +412,7 @@ export default function DispatchPage({ initialTab }) {
             {/* Issued / Active Orders Table with Xuất xe / Nhập bãi / Đổi tài xế */}
             <div>
               <div className="flex items-center gap-2 text-[14px] font-semibold text-[#1B2420] mb-3">
-                <CalendarClock className="w-4 h-4 text-[#1F4E34]" />
+                <CalendarClock className="w-4 h-4 text-[#164B82]" />
                 <span>Bảng điều độ & Xuất / Nhập bãi Lệnh điều xe</span>
               </div>
               <div className="md:hidden space-y-2.5">
@@ -435,7 +435,7 @@ export default function DispatchPage({ initialTab }) {
                         {a.trang_thai === 'DA_BAN_HANH' && (
                           <button
                             onClick={() => handleGateAction(a, 'START')}
-                            className="h-9 px-3 rounded-xl bg-[#275D3E] text-white text-[12.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            className="h-9 px-3 rounded-xl bg-[#1D5B9B] text-white text-[12.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
                             <GateOut className="w-3.5 h-3.5" />
                             <span>Xuất xe</span>
@@ -478,7 +478,7 @@ export default function DispatchPage({ initialTab }) {
                             const req = requests.find((r) => r.ma_phieu === a.ma_phieu) || a;
                             downloadVehicleOrderWord(req, a);
                           }}
-                          className="h-9 px-3 rounded-xl border border-[#275D3E] text-[#1F4E34] bg-white text-[12.5px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                          className="h-9 px-3 rounded-xl border border-[#1D5B9B] text-[#164B82] bg-white text-[12.5px] font-medium inline-flex items-center gap-1 cursor-pointer"
                         >
                           <FileDown className="w-3.5 h-3.5" />
                           <span>Word</span>
@@ -488,10 +488,10 @@ export default function DispatchPage({ initialTab }) {
                   />
                 ))}
               </div>
-              <div className="hidden md:block border border-[#E2E7E4] rounded-lg overflow-hidden">
+              <div className="hidden md:block border border-[#DCE6F2] rounded-lg overflow-hidden">
                 <table className="w-full text-left border-collapse text-[13px]">
                   <thead>
-                    <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                    <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                       <th className="py-2.5 px-4">Số lệnh</th>
                       <th className="py-2.5 px-4">Xe · Tài xế</th>
                       <th className="py-2.5 px-4">Khung giờ khóa</th>
@@ -503,7 +503,7 @@ export default function DispatchPage({ initialTab }) {
                   <tbody className="divide-y divide-[#EDF1EE] bg-white">
                     {assignments.map((a) => (
                       <tr key={a.ma_lenh} className="hover:bg-[#F9FBFA]">
-                        <td className="py-3 px-4 font-semibold text-[#1F4E34]">{a.so_lenh}</td>
+                        <td className="py-3 px-4 font-semibold text-[#164B82]">{a.so_lenh}</td>
                         <td className="py-3 px-4">
                           <strong>{a.bien_kiem_soat}</strong> ({a.loai_xe})
                           <div className="text-[12px] text-[#5E6B64]">{a.ten_lai_xe}</div>
@@ -518,7 +518,7 @@ export default function DispatchPage({ initialTab }) {
                             {a.trang_thai === 'DA_BAN_HANH' && (
                               <button
                                 onClick={() => handleGateAction(a, 'START')}
-                                className="h-8 px-2.5 rounded bg-[#275D3E] hover:bg-[#1E4A31] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                                className="h-8 px-2.5 rounded bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <GateOut className="w-3.5 h-3.5" />
                                 <span>Xuất xe</span>
@@ -540,7 +540,7 @@ export default function DispatchPage({ initialTab }) {
                                   setReassignVehicleId(String(a.ma_xe));
                                   setReassignDriverId(String(a.ma_lai_xe));
                                 }}
-                                className="h-8 px-2.5 rounded border border-[#D5DDD9] hover:bg-[#F7F9F8] text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                                className="h-8 px-2.5 rounded border border-[#D5DDD9] hover:bg-[#F4F8FC] text-[12px] inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <UserCheck className="w-3.5 h-3.5" />
                                 <span>Đổi xe/TX</span>
@@ -551,7 +551,7 @@ export default function DispatchPage({ initialTab }) {
                                 const req = requests.find((r) => r.ma_phieu === a.ma_phieu) || a;
                                 printVehicleOrderForm(req, a);
                               }}
-                              className="h-8 px-2.5 rounded border border-[#D5DDD9] hover:bg-[#F7F9F8] text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                              className="h-8 px-2.5 rounded border border-[#D5DDD9] hover:bg-[#F4F8FC] text-[12px] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Printer className="w-3.5 h-3.5" />
                               <span>In mẫu</span>
@@ -561,7 +561,7 @@ export default function DispatchPage({ initialTab }) {
                                 const req = requests.find((r) => r.ma_phieu === a.ma_phieu) || a;
                                 downloadVehicleOrderWord(req, a);
                               }}
-                              className="h-8 px-2.5 rounded border border-[#275D3E] text-[#1F4E34] hover:bg-[#F4F8F5] text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                              className="h-8 px-2.5 rounded border border-[#1D5B9B] text-[#164B82] hover:bg-[#F4F8FC] text-[12px] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <FileDown className="w-3.5 h-3.5" />
                               <span>Word</span>
@@ -646,7 +646,7 @@ export default function DispatchPage({ initialTab }) {
                     (v.trang_thai === 'BAO_DUONG' ? (
                       <button
                         onClick={() => handleToggleVehicleStatus(v, 'SAN_SANG')}
-                        className="h-9 px-3 rounded-xl border border-[#B7D3C2] bg-[#E3EDE7] text-[#1F4E34] text-[12.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="h-9 px-3 rounded-xl border border-[#A8C7E8] bg-[#E3EFFB] text-[#164B82] text-[12.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Đưa vào sẵn sàng</span>
@@ -664,10 +664,10 @@ export default function DispatchPage({ initialTab }) {
                 />
               ))}
             </div>
-            <div className="hidden md:block border border-[#E2E7E4] rounded-lg overflow-hidden">
+            <div className="hidden md:block border border-[#DCE6F2] rounded-lg overflow-hidden">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                  <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                     <th className="py-2.5 px-4">Biển kiểm soát · Chủng loại</th>
                     <th className="py-2.5 px-4 text-right">ODO hiện tại</th>
                     <th className="py-2.5 px-4">Hạn đăng kiểm</th>
@@ -680,7 +680,7 @@ export default function DispatchPage({ initialTab }) {
                   {filteredVehicles.map((v) => (
                     <tr key={v.ma_xe} className="hover:bg-[#F9FBFA]">
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-[#1F4E34]">{v.bien_kiem_soat}</div>
+                        <div className="font-semibold text-[#164B82]">{v.bien_kiem_soat}</div>
                         <div className="text-[12px] text-[#5E6B64]">{v.loai_xe} · {v.so_cho} chỗ</div>
                       </td>
                       <td className="py-3 px-4 text-right font-medium">
@@ -706,11 +706,11 @@ export default function DispatchPage({ initialTab }) {
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         {v.liveState === 'DANG_CHAY' ? (
-                          <span className="text-[12px] text-[#1F4E34]">Đang ngoài đường</span>
+                          <span className="text-[12px] text-[#164B82]">Đang ngoài đường</span>
                         ) : v.trang_thai === 'BAO_DUONG' ? (
                           <button
                             onClick={() => handleToggleVehicleStatus(v, 'SAN_SANG')}
-                            className="h-8 px-2.5 rounded border border-[#B7D3C2] bg-[#E3EDE7] text-[#1F4E34] text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                            className="h-8 px-2.5 rounded border border-[#A8C7E8] bg-[#E3EFFB] text-[#164B82] text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Đưa vào sẵn sàng</span>
@@ -748,7 +748,7 @@ export default function DispatchPage({ initialTab }) {
                     title={d.ho_ten}
                     badge={
                       busyOrder?.trang_thai === 'DANG_THUC_HIEN' ? (
-                        <span className="text-[12px] text-[#1F4E34] font-bold">Đang chạy</span>
+                        <span className="text-[12px] text-[#164B82] font-bold">Đang chạy</span>
                       ) : busyOrder ? (
                         <span className="text-[12px] text-[#9A6B16] font-semibold">Đã có lịch</span>
                       ) : (
@@ -771,10 +771,10 @@ export default function DispatchPage({ initialTab }) {
                 );
               })}
             </div>
-            <div className="hidden md:block border border-[#E2E7E4] rounded-lg overflow-hidden">
+            <div className="hidden md:block border border-[#DCE6F2] rounded-lg overflow-hidden">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                   <th className="py-2.5 px-4">Họ tên tài xế</th>
                   <th className="py-2.5 px-4">Số điện thoại</th>
                   <th className="py-2.5 px-4">Hạng GPLX · Hạn</th>
@@ -794,7 +794,7 @@ export default function DispatchPage({ initialTab }) {
                       <td className="py-3 px-4">Hạng {d.hang_gplx} · {d.han_gplx}</td>
                       <td className="py-3 px-4">
                         {busyOrder?.trang_thai === 'DANG_THUC_HIEN' ? (
-                          <span className="text-[#1F4E34] font-semibold">Đang chạy công tác</span>
+                          <span className="text-[#164B82] font-semibold">Đang chạy công tác</span>
                         ) : busyOrder ? (
                           <span className="text-[#9A6B16] font-medium">Đã có lịch ({busyOrder.so_lenh})</span>
                         ) : (
@@ -804,7 +804,7 @@ export default function DispatchPage({ initialTab }) {
                       <td className="py-3 px-4 text-[12px] text-[#5E6B64]">
                         {busyOrder ? (
                           <div>
-                            <strong className="text-[#1F4E34]">{busyOrder.bien_kiem_soat}</strong> ({busyOrder.so_lenh})
+                            <strong className="text-[#164B82]">{busyOrder.bien_kiem_soat}</strong> ({busyOrder.so_lenh})
                             <div>{busyOrder.khung_gio_bat_dau} → {busyOrder.khung_gio_ket_thuc}</div>
                           </div>
                         ) : (

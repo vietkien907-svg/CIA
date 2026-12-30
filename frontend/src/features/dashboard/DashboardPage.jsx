@@ -75,11 +75,11 @@ export default function DashboardPage({ user, onNavigate }) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-6 border-b border-[#E2E7E4] flex items-center justify-between bg-white shrink-0">
+      <div className="h-14 px-6 border-b border-[#DCE6F2] flex items-center justify-between bg-white shrink-0">
         <h2 className="text-[19px] font-semibold text-[#1B2420]">Tổng quan</h2>
         <button
           onClick={load}
-          className="h-9 px-3.5 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F7F9F8] text-[13px] text-[#1B2420] flex items-center gap-1.5 cursor-pointer"
+          className="h-9 px-3.5 rounded-md border border-[#D5DDD9] bg-white hover:bg-[#F4F8FC] text-[13px] text-[#1B2420] flex items-center gap-1.5 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Làm mới</span>
@@ -94,7 +94,7 @@ export default function DashboardPage({ user, onNavigate }) {
             <select
               value={unitFilter}
               onChange={(e) => setUnitFilter(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#275D3E]"
+              className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
             >
               <option value="ALL">Tất cả các đơn vị</option>
               {unitOptions.map((u) => (
@@ -109,7 +109,7 @@ export default function DashboardPage({ user, onNavigate }) {
             <select
               value={periodFilter}
               onChange={(e) => setPeriodFilter(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#275D3E]"
+              className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
             >
               <option value="THANG_12_2026">Tháng 12 · 2026</option>
               <option value="QUY_4_2026">Quý IV · 2026</option>
@@ -121,7 +121,7 @@ export default function DashboardPage({ user, onNavigate }) {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#275D3E]"
+              className="w-full h-9 px-3 rounded-lg border border-[#D5DDD9] bg-white text-[13px] text-[#1B2420] focus:outline-none focus:border-[#1D5B9B]"
             >
               {STATUS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -137,7 +137,7 @@ export default function DashboardPage({ user, onNavigate }) {
           {kpis.map((k) => (
             <div
               key={k.label}
-              className="bg-white border border-[#E2E7E4] rounded-lg px-4 py-3.5 flex items-center justify-between"
+              className="bg-white border border-[#DCE6F2] rounded-lg px-4 py-3.5 flex items-center justify-between"
             >
               <span className="text-[13px] text-[#5E6B64]">{k.label}</span>
               <span className="text-[16px] font-semibold text-[#1B2420]">{k.value}</span>
@@ -198,16 +198,16 @@ export default function DashboardPage({ user, onNavigate }) {
                   setUnitFilter('ALL');
                   setStatusFilter('ALL');
                 }}
-                className="text-[12.5px] text-[#275D3E] hover:underline cursor-pointer"
+                className="text-[12.5px] text-[#1D5B9B] hover:underline cursor-pointer"
               >
                 Xóa bộ lọc
               </button>
             )}
           </div>
-          <div className="border border-[#E2E7E4] rounded-lg overflow-x-auto bg-white">
+          <div className="border border-[#DCE6F2] rounded-lg overflow-x-auto bg-white">
             <table className="w-full min-w-[680px] text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#EBF1ED] text-[#2C3E35] font-semibold">
+                <tr className="bg-[#EAF2FB] text-[#2C3E35] font-semibold">
                   <th className="py-2.5 px-4">Số phiếu</th>
                   <th className="py-2.5 px-4">Đơn vị · Người đề nghị</th>
                   <th className="py-2.5 px-4">Nội dung công tác</th>
@@ -226,7 +226,7 @@ export default function DashboardPage({ user, onNavigate }) {
                 ) : (
                   filteredRequests.map((r) => (
                     <tr key={r.ma_phieu} className="hover:bg-[#F9FBFA]">
-                      <td className="py-3 px-4 font-semibold text-[#1F4E34]">{r.so_phieu}</td>
+                      <td className="py-3 px-4 font-semibold text-[#164B82]">{r.so_phieu}</td>
                       <td className="py-3 px-4">
                         <div>{r.ten_don_vi}</div>
                         <div className="text-[12px] text-[#5E6B64]">{r.nguoi_de_nghi}</div>
@@ -248,7 +248,7 @@ export default function DashboardPage({ user, onNavigate }) {
               </tbody>
               {filteredRequests.length > 0 && (
                 <tfoot>
-                  <tr className="bg-[#EBF1ED] text-[#1B2420] font-semibold border-t border-[#DCE3DF]">
+                  <tr className="bg-[#EAF2FB] text-[#1B2420] font-semibold border-t border-[#D4E3F3]">
                     <td colSpan={3} className="py-2.5 px-4">
                       Toàn đơn vị · {filteredRequests.length} phiếu
                     </td>

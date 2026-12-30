@@ -29,12 +29,12 @@ function SignatureBox({ title, subtitle, approval }) {
       )}
       <div className="my-2.5 min-h-[34px] flex items-center justify-center">
         {signed ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F3EC] border border-[#B7D6C3] text-[#1D4E35] text-[11px] font-sans font-semibold">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E3EFFB] border border-[#A8C7E8] text-[#164B82] text-[11px] font-sans font-semibold">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Đã ký duyệt</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5F7F6] border border-[#DFE6E2] text-[#6B7770] text-[10.5px] font-sans">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5F7F6] border border-[#D4E3F3] text-[#6B7770] text-[10.5px] font-sans">
             <Clock className="w-3 h-3" />
             <span>Chờ ký</span>
           </span>
@@ -133,7 +133,7 @@ export default function OrderFormSheet({
 
       {/* PHẦN I: ĐỀ NGHỊ SỬ DỤNG XE Ô TÔ */}
       <div className="space-y-2 text-[13.5px] sm:text-[15px] leading-relaxed">
-        <div className="font-bold uppercase text-[14px] sm:text-[15.5px] text-[#1D4E35] border-b border-[#DCE5DF] pb-1">
+        <div className="font-bold uppercase text-[14px] sm:text-[15.5px] text-[#164B82] border-b border-[#D4E3F3] pb-1">
           I. ĐỀ NGHỊ SỬ DỤNG XE Ô TÔ
         </div>
 
@@ -149,7 +149,7 @@ export default function OrderFormSheet({
           <span>{noiDung}</span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 bg-[#F8FAF9] border border-[#E6ECE8] rounded-lg px-3 py-2 text-[13px] sm:text-[14.5px]">
+        <div className="grid grid-cols-3 gap-2 bg-[#F7FAFD] border border-[#E2EBF4] rounded-lg px-3 py-2 text-[13px] sm:text-[14.5px]">
           <div>
             3. Đề xuất: <strong>{soXe} xe</strong>
           </div>
@@ -161,7 +161,7 @@ export default function OrderFormSheet({
           </div>
         </div>
 
-        <div className="bg-[#F8FAF9] border border-[#E6ECE8] rounded-lg px-3 py-2 space-y-1 text-[13px] sm:text-[14.5px]">
+        <div className="bg-[#F7FAFD] border border-[#E2EBF4] rounded-lg px-3 py-2 space-y-1 text-[13px] sm:text-[14.5px]">
           <div className="font-semibold">6. Thời gian thực hiện:</div>
           <div className="pl-3">
             - Đi: <strong>{tgDi}</strong>
@@ -171,7 +171,7 @@ export default function OrderFormSheet({
           </div>
         </div>
 
-        <div className="bg-[#F8FAF9] border border-[#E6ECE8] rounded-lg px-3 py-2 space-y-1 text-[13px] sm:text-[14.5px]">
+        <div className="bg-[#F7FAFD] border border-[#E2EBF4] rounded-lg px-3 py-2 space-y-1 text-[13px] sm:text-[14.5px]">
           <div className="font-semibold">7. Lộ trình công tác:</div>
           <div className="pl-3">
             - Lộ trình đưa đi: <strong>{loTrinhDi}</strong>
@@ -197,10 +197,10 @@ export default function OrderFormSheet({
 
       {/* PHẦN II: DUYỆT ĐIỀU XE */}
       <div className="space-y-2 text-[13.5px] sm:text-[15px] leading-relaxed">
-        <div className="font-bold uppercase text-[14px] sm:text-[15.5px] text-[#1D4E35] border-b border-[#DCE5DF] pb-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="font-bold uppercase text-[14px] sm:text-[15.5px] text-[#164B82] border-b border-[#D4E3F3] pb-1 flex flex-wrap items-center justify-between gap-2">
           <span>II. DUYỆT ĐIỀU XE</span>
           {o.so_lenh && (
-            <span className="text-[12px] font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#EEF5F1] border border-[#CFE0D6] text-[#1D4E35]">
+            <span className="text-[12px] font-sans font-bold px-2.5 py-0.5 rounded-full bg-[#EAF2FB] border border-[#C2D8EE] text-[#164B82]">
               Số lệnh: {o.so_lenh}
             </span>
           )}
@@ -210,7 +210,7 @@ export default function OrderFormSheet({
           Ban Giám đốc duyệt điều động, sử dụng xe và lái xe phục vụ công tác theo đề nghị, cụ thể:
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#F8FAF9] border border-[#E6ECE8] rounded-lg px-3 py-2.5 text-[13px] sm:text-[14.5px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#F7FAFD] border border-[#E2EBF4] rounded-lg px-3 py-2.5 text-[13px] sm:text-[14.5px]">
           <div>
             1. Họ và tên lái xe:{' '}
             <strong>{o.ten_lai_xe || '................................'}</strong>
@@ -220,7 +220,7 @@ export default function OrderFormSheet({
           </div>
           <div>
             3. Biển kiểm soát:{' '}
-            <strong className="text-[#1D4E35]">{o.bien_kiem_soat || '........................'}</strong>
+            <strong className="text-[#164B82]">{o.bien_kiem_soat || '........................'}</strong>
           </div>
           <div>
             4. Loại nhiên liệu:{' '}
@@ -259,15 +259,15 @@ export default function OrderFormSheet({
 
   return (
     <>
-      <div className="border border-[#CFE0D6] rounded-xl overflow-hidden bg-[#F2F6F4]">
+      <div className="border border-[#C2D8EE] rounded-xl overflow-hidden bg-[#F2F6F4]">
         {showToolbar && (
-          <div className="px-3.5 py-2.5 bg-[#EEF5F1] border-b border-[#D4E6DC] flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold text-[#1D4E35]">{titleLabel}</span>
+          <div className="px-3.5 py-2.5 bg-[#EAF2FB] border-b border-[#C2D8EE] flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[12.5px] font-semibold text-[#164B82]">{titleLabel}</span>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setFullscreen(true)}
-                className="h-8 px-2.5 rounded-lg border border-[#CFE0D6] bg-white hover:bg-[#F7FAF8] text-[#1D4E35] text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                className="h-8 px-2.5 rounded-lg border border-[#C2D8EE] bg-white hover:bg-[#F7FAF8] text-[#164B82] text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
                 <span>Toàn màn hình</span>
@@ -275,7 +275,7 @@ export default function OrderFormSheet({
               <button
                 type="button"
                 onClick={() => printVehicleOrderForm(request, o)}
-                className="h-8 px-2.5 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F7F9F8] text-[#1B2420] text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                className="h-8 px-2.5 rounded-lg border border-[#D4DCD7] bg-white hover:bg-[#F4F8FC] text-[#1B2420] text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>In / PDF</span>
@@ -283,7 +283,7 @@ export default function OrderFormSheet({
               <button
                 type="button"
                 onClick={() => downloadVehicleOrderWord(request, o)}
-                className="h-8 px-2.5 rounded-lg bg-[#2E6B4E] hover:bg-[#24573F] text-white text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                className="h-8 px-2.5 rounded-lg bg-[#1D5B9B] hover:bg-[#164B82] text-white text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 <span>Tải Word</span>
@@ -297,7 +297,7 @@ export default function OrderFormSheet({
       {/* Modal phóng to toàn màn hình trên điện thoại & máy tính */}
       {fullscreen && (
         <div className="fixed inset-0 z-50 bg-[#1B2420]/60 backdrop-blur-[1px] flex flex-col">
-          <div className="h-14 px-4 bg-[#265840] text-white flex items-center justify-between gap-2 shrink-0">
+          <div className="h-14 px-4 bg-[#1D5B9B] text-white flex items-center justify-between gap-2 shrink-0">
             <span className="text-[14.5px] font-bold truncate">{titleLabel}</span>
             <div className="flex items-center gap-2 shrink-0">
               <button
